@@ -1,41 +1,67 @@
-// Familiar, short everyday English: function words, home, school, food and play.
-const baseWords = [...new Set(`
-a an the this that these those it its he she we you they me him her us them my your his our their
-is am are was were be been being have has had do does did can could will would shall should may might must
-and or but so if as of to in on at by for from with about into over under up down out off near far here there
-not no yes all any some each every both few more most much many other same such only own very too also just now then when where why how what who which
-one two three four five six seven eight nine ten first last next once twice
-cat dog bird fish duck hen cow pig horse sheep goat mouse rabbit frog bear lion tiger panda monkey fox wolf deer ant bee bug fly moth
-sun moon star sky cloud rain snow wind storm ice fire air water earth sea lake river beach hill rock sand mud tree leaf grass flower plant seed wood stone
-red blue green yellow black white pink brown orange purple gray gold silver
-big small little large long short tall high low old new young good bad nice great best happy sad glad kind fine fun funny brave calm quiet loud quick slow fast easy hard soft warm hot cool cold wet dry clean dirty dark bright light heavy full empty round flat
-mum mom dad baby boy girl man woman child sister brother mother father family friend people teacher student team class
-home house room door window wall floor roof bed chair table desk lamp clock box bag key cup glass plate bowl spoon fork knife pan pot bottle
-book pen pencil paper page card letter word name story song game toy ball doll kite bike car bus train boat ship plane truck road street park shop store school town city farm zoo garden pool field
-food bread rice milk egg meat beef pork chicken soup cake cookie cheese butter sugar salt honey jam apple pear peach grape lemon banana melon berry cherry corn bean pea potato tomato carrot onion salad pizza noodle fruit juice tea coffee lunch dinner snack
-head hair face eye ear nose mouth tooth hand arm leg foot finger back body neck knee heart smile
-shirt coat hat cap shoe sock dress skirt pants belt pocket watch ring
-run walk jump swim ride read write draw paint sing dance play learn teach study spell count think know make build help work look see hear listen speak talk say tell ask answer call find give take get put keep let want need like love hate eat drink cook wash sleep wake sit stand move turn stop start open close bring buy pay sell try use show grow pick carry hold push pull cut hit throw catch kick climb drive travel visit meet send wait stay live go come went came made took saw got said left right again away today night day week year time hour minute morning evening before after early late soon always never often
-rocket comet orbit planet space pilot cargo robot laser shield ocean forest rain snow lake bread jump learn friend
-`.trim().split(/\s+/))];
-
-// Selected single-word practice vocabulary from Cambridge A2 Key (KET),
-// August 2025 topic lists, alongside familiar everyday words. Not an exhaustive syllabus.
+// Selected single-word headwords verified against Cambridge A2 Key, August 2025, pp. 4–23.
+// Additional article, basic inflections and numbers: a/an, be/have/do and Appendix 1.
 // https://www.cambridgeenglish.org/Images/506886-a2-key-2020-vocabulary-list.pdf
-export const ketWords = [...new Set(`
-backpack fashion purse swimsuit raincoat tie glasses glove rucksack trainers blouse handbag scarf trousers boot bracelet hoodie shoes jacket shorts umbrella chain jeans uniform clothes jewellery wallet jumper suit necklace sweater earring wear
-address digital laptop screen camera software download tablet telephone email envelope video chat file photograph information computer internet phone website conversation keyboard printer password online
-advertisement diary magazine passport article diploma menu postcard bill message project form newspaper note textbook comic licence notebook ticket
-advanced course lesson ruler beginner level biology dictionary library science blackboard mark board eraser maths studies bookshelf geography physics subject chemistry history practice homework practise classmate classroom instructions pupil test clever university coach language remember college rubber exam
-actor drawing museum programme adventure disco music musician radio art news exhibition festival opera film painter cartoon singer chess guitar photography cinema piano theatre classical instrument picture competition concert laugh pop dancer
- aunt guest neighbour parent cousin grandfather daughter grandmother surname teenager grandparent grandson friendly uncle wife husband son granddaughter
-chocolate vegetable hungry bake cola barbecue biscuit cooker boil cream kitchen curry delicious dessert meal breakfast dish burger steak cafeteria mushroom candy fridge omelette toast fried cereal garlic pasta waiter waitress chilli grilled picnic thirsty lemonade sauce sausage sandwich strawberry pepper
-accident danger ambulance dangerous appointment dentist health sick doctor hospital stomach blood brain exercise ill tired chemist medicine toothache feel toothbrush comb fit nurse pain soap
-bicycle collect hobby holidays cycling join party camp camping campsite member tent quiz
-apartment furniture oven armchair cupboard curtain bathroom gate bedroom heating blanket downstairs bookcase drawer entrance carpet toilet shower sink sofa shelf towel pillow refrigerator rubbish
-centimetre metre meter temperature kilo moment degree kilometre quarter gram litre liter second calendar birthday holiday weekend summer winter spring autumn tomorrow yesterday
-able excellent lovely special afraid excited lucky strange alone famous strong amazing angry favourite noisy beautiful free terrible better pleasant bored pretty useful boring worried brilliant busy careful clear important interested different interesting difficult sorry unhappy ready
-bank hotel stadium block elevator bookshop lift supermarket bookstore exit building factory office pharmacy castle grocery island village rainforest mountain area path bridge corner playground market motorway roundabout square restaurant
-airport flight passenger suitcase explorer luggage petrol helicopter journey railway traffic repair tour tourist visitor driver engine engineer mechanic motorbike wheel station travel underground delayed straight
-`.trim().split(/\s+/))];
-export const commonWords = [...new Set([...baseWords,...ketWords])];
+export const commonWords = `
+a able about accident activity actor address advanced adventure advertisement advice afraid after afternoon again
+air airport all alone also always am amazing ambulance an and angry answer any apartment
+apple appointment are area arm armchair art article as ask assistant at aunt autumn away
+baby back backpack bad bag bake ball banana bank basketball bathroom battery be beach bean
+bear beautiful bed bedroom bee been before beginner belt best better bicycle big bike bill
+biology bird birthday biscuit black blackboard blanket block blood blouse blue board boat body boil
+book bookcase bookshelf bookshop bookstore boot bored boring both bottle bowl box boy bracelet brain
+brave bread breakfast bridge bright brilliant bring brother brown brush build building burger bus busy
+but butter buy by cafeteria cake calendar call camera camp camping campsite can candy cap
+car card careful carpet carrot carry cartoon cash castle cat catch ceiling century cereal chain
+chair channel chat cheese chemist chemistry chess chicken child chilli chocolate cinema circle circus city
+class classical classmate classroom clean cleaner clear clever climb clock close clothes cloud coach coast
+coat coffee cola cold collect college comb come comedy comfortable comic company competition computer concert
+contact conversation cook cooker cookie cool corner could course cousin cow cream crowd cup cupboard
+curry curtain customer cut cycle cycling dad dance dancer danger dangerous dark daughter day degree
+delayed delicious dentist desk dessert diary dictionary did different difficult digital dinner diploma dirty disco
+discount dish do doctor does dog doll dolphin door down download downstairs draw drawer drawing
+dream dress drink drive driver drum dry duck each ear early earn earring east easy
+eat egg eight electric elevator email empty engine engineer entrance envelope equipment eraser evening every
+excellent excited exercise exhibition exit expensive explain explore explorer eye face factory family famous far
+farm fashion fast father favourite feel festival few field file film find fine finger fire
+first fish fit five flat flight floor flower fly fog food foot football for foreign
+forest fork form four fourth free fridge fried friend friendly frog from fruit full fun
+funny furniture gallery game garage garden garlic gate geography get girl give glad glass glasses
+glove go goat gold golf good granddaughter grandfather grandmother grandparent grandson grape grass great green
+grilled grow guest guide guitar gym had hair hand handbag happy hard has hat hate
+have he head health hear heart heating heavy helicopter help her here high hill him
+his history hit hobby hockey hold holiday home homework honey hoodie horse hospital hot hotel
+hour house how hungry husband ice if ill important in information instructions instrument interested interesting
+internet into is island it its jam jeans jewellery join journalist journey juice jump jumper
+just keep key keyboard kick kind kitchen kite knife know lake lamp language large last
+late laugh learn left leg lemon lemonade lesson let letter level library licence lift light
+like lion litre little live long look loud love lovely low lucky luggage lunch magazine
+make man manager many map mark market may me meal meat mechanic medicine meet melon
+member menu message metre might milk minute mirror mom moment monkey moon more morning most
+mother motorbike motorway mountain mouse mouth move much mum museum mushroom music musician must my
+name near neck necklace need neighbour never new news newspaper next nice night nine no
+noisy nose not note notebook now nurse ocean of off office often old omelette on
+once one onion online only open opera opposite or orange other our out oven over
+own page pain paint painter panda paper parent park party passenger passport password pasta path
+pay pear pen pencil people pepper petrol pharmacy phone photography physics piano picnic picture pillow
+pilot pink pizza plane plant plate play playground pleasant pocket pool pop postcard poster potato
+practice practise pretty price printer prize programme project pull pupil purple purse push put puzzle
+quarter quick quiet quiz rabbit radio rain raincoat rainforest read ready receipt recipe red refrigerator
+remember repair restaurant return rice ride right ring river road rock roof room round roundabout
+rubber rugby ruler run sad salad salt same sandwich sauce sausage say scarf school science
+screen sea seat second see sell send seven shall she sheep shelf ship shirt shoe
+shop short shorts should show shower sick silver sing singer sink sister sit six skating
+ski skirt sky sleep slow small snack snow snowboard so soap sock sofa soft software
+some son song soon sorry soup space speak special spell spoon spring square stadium stage
+stamp stand star start station stay steak stomach stop store storm story straight strange strawberry
+street strong student studies study subject such sugar suit suitcase summer sun sunny supermarket surname
+sweater swim swimming swimsuit table tablet take talk tall tea teach teacher team teenager telephone
+tell temperature ten tennis tent terrible test textbook that the theatre their them then there
+these they think third thirsty this those three throw ticket tidy tie tiger time timetable
+tired to toast today toilet tomato tomorrow too tooth toothache toothbrush tour tourist towel town
+toy traffic train trainer travel tree trousers try turn twice two umbrella uncle under underground
+unhappy uniform university up upstairs us use useful vegetable very video village violin visit visitor
+volleyball wait waiter waitress wake walk wall wallet want warm was wash watch water we
+wear website week weekday weekend welcome were wet what wheel when where which white who
+why wife wildlife will wind window windy winner winter with woman wood wool word work
+worried would write year yellow yes yesterday you young your zoo
+`.trim().split(/\s+/);
