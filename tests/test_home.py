@@ -9,7 +9,7 @@ import struct
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-DESTINATIONS = {'practice', 'algorithms', 'tokamak', 'typing', 'computer', 'mali', 'creative', 'camp101', 'school-admissions', 'robotics', 'courses'}
+DESTINATIONS = {'practice', 'algorithms', 'tokamak', 'typing', 'computer', 'mali', 'creative', 'camp101', 'school-admissions', 'robotics', 'courses', 'agx'}
 COVERS = {'robotics', 'python', 'tokamak', 'creative', 'algorithms', 'courses'}
 
 class HomeParser(HTMLParser):
@@ -45,10 +45,10 @@ class HomeMagazine(unittest.TestCase):
         parser = HomeParser()
         parser.feed(text)
         return text, parser
-    def test_all_eleven_destinations_and_category_counts(self):
+    def test_all_destinations_and_category_counts(self):
         text, parser = self.parse()
-        self.assertEqual(len(parser.entries), 11)
-        self.assertEqual(Counter(x['data-category'] for x in parser.entries), {'code': 4, 'science': 3, 'contests': 3, 'family': 1})
+        self.assertEqual(len(parser.entries), len(DESTINATIONS))
+        self.assertEqual(Counter(x['data-category'] for x in parser.entries), {'code': 5, 'science': 3, 'contests': 3, 'family': 1})
         for destination in DESTINATIONS:
             self.assertEqual(text.count(f'href="{destination}/"'), 1, destination)
         self.assertEqual({x['data-filter'] for x in parser.filters}, {'all', 'code', 'science', 'contests', 'family'})
@@ -98,9 +98,30 @@ class HomeMagazine(unittest.TestCase):
             self.assertIn(phrase, text)
         self.assertTrue(all('disabled' in x for x in parser.filters))
         workflow = (ROOT / '.github/workflows/pages.yml').read_text()
-        for phrase in ['cp -r home assets _site/', 'tests/home.test.mjs', 'test_home.py', 'HOME_REQUIRE_ASSETS=1', 'tests/home_browser.py', 'cp -r courses _site/', 'cp -r practice algorithms tokamak typing _site/']:
+        for phrase in ['cp -r home assets _site/', 'tests/home.test.mjs', 'test_home.py', 'HOME_REQUIRE_ASSETS=1', 'tests/home_browser.py', 'cp -r courses _site/', 'cp -r practice algorithms tokamak typing _site/', 'cp -r agx _site/']:
             self.assertIn(phrase, workflow)
         self.assertNotIn('qiushuo@', text)
+
+    def test_agx_player_does_not_expose_an_unsandboxed_game(self):
+        class Frames(HTMLParser):
+            def __init__(self):
+                super().__init__()
+                self.frames = []
+
+            def handle_starttag(self, tag, attrs):
+                if tag == 'iframe':
+                    self.frames.append(dict(attrs))
+
+        player = ROOT / 'agx/play.html'
+        self.assertTrue(player.is_file(), 'AGX player is missing')
+        parser = Frames()
+        parser.feed(player.read_text())
+        self.assertEqual(len(parser.frames), 1)
+        frame = parser.frames[0]
+        self.assertEqual(frame.get('sandbox', '').split(), ['allow-scripts'])
+        self.assertEqual(frame.get('referrerpolicy'), 'no-referrer')
+        self.assertNotIn('src', frame, 'Load only an identified catalog game')
+        self.assertTrue(frame.get('title'))
 
 if __name__ == '__main__':
     unittest.main(verbosity=2)

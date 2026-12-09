@@ -6,9 +6,9 @@ from playwright.sync_api import sync_playwright
 
 BASE = os.environ.get('LAB_URL', 'http://127.0.0.1:8786/').rstrip('/') + '/'
 ROOT = Path(__file__).resolve().parents[1]
-OUT = ROOT / 'verification'
-EXPECTED = {'practice/', 'algorithms/', 'tokamak/', 'typing/', 'computer/', 'mali/', 'creative/', 'camp101/', 'school-admissions/', 'robotics/', 'courses/'}
-COUNTS = {'all': 11, 'code': 4, 'science': 3, 'contests': 3, 'family': 1}
+OUT = Path(os.environ.get('HOME_BROWSER_OUT', ROOT / 'verification'))
+EXPECTED = {'practice/', 'algorithms/', 'tokamak/', 'typing/', 'computer/', 'mali/', 'creative/', 'camp101/', 'school-admissions/', 'robotics/', 'courses/', 'agx/'}
+COUNTS = {'all': len(EXPECTED), 'code': 5, 'science': 3, 'contests': 3, 'family': 1}
 
 with sync_playwright() as p:
     cached = sorted((Path.home() / '.cache/ms-playwright').glob('*/chrome-linux64/chrome'))
@@ -23,7 +23,7 @@ with sync_playwright() as p:
     page.on('response', lambda response: failures.append((response.status, response.url)) if response.status >= 400 else None)
     page.goto(BASE)
     page.wait_for_function("document.querySelector('#search').disabled === false")
-    assert page.locator('.entry:visible').count() == 11
+    assert page.locator('.entry:visible').count() == COUNTS['all']
     bundle = page.locator('#programming-practice')
     assert bundle.count() == 1, 'One homepage section for every Python competition practice'
     assert bundle.locator('h2').inner_text() == '编程练习'
@@ -32,7 +32,7 @@ with sync_playwright() as p:
         assert link.is_visible() and link.bounding_box()['height'] >= 44
         assert context.request.get(BASE + link.get_attribute('href')).status == 200
     original = page.locator('.entry-link').evaluate_all('(links) => links.map(link => link.getAttribute("href"))')
-    assert len(original) == 11 and set(original) == EXPECTED
+    assert len(original) == COUNTS['all'] and set(original) == EXPECTED
     for category, count in COUNTS.items():
         button = page.locator(f'[data-filter="{category}"]')
         button.click()
@@ -40,7 +40,7 @@ with sync_playwright() as p:
         assert page.locator('.entry:visible').count() == count, category
         if category != 'all':
             assert page.locator(f'.entry:not([data-category="{category}"]):visible').count() == 0
-        assert f'{count} / 11' in page.locator('#resultCount').inner_text()
+        assert f'{count} / {COUNTS["all"]}' in page.locator('#resultCount').inner_text()
         assert button.locator('[data-count]').inner_text() == str(count)
     page.locator('#resetFilters').click()
     page.locator('#search').fill('ｐＹｔｈｏｎ')
@@ -54,7 +54,7 @@ with sync_playwright() as p:
     assert page.locator('.entry:visible').count() == 0
     assert page.locator('#emptyState').is_visible()
     page.locator('#showAll').click()
-    assert page.locator('.entry:visible').count() == 11
+    assert page.locator('.entry:visible').count() == COUNTS['all']
     assert page.locator('#search').input_value() == ''
     assert page.locator('#search').evaluate('el => el === document.activeElement')
     page.locator('#search').fill('zz没有这个探索zz')
@@ -68,10 +68,14 @@ with sync_playwright() as p:
     assert page.locator('.entry:visible').count() == 3
     page.locator('#resetFilters').click()
     assert page.locator('.entry-link').evaluate_all('(links) => links.map(link => link.getAttribute("href"))') == original
-    # Check every unchanged destination; do not claim these requests exercise app runtimes.
+    # Check every destination; do not claim these requests exercise app runtimes.
     for href in original:
         response = context.request.get(BASE + href)
         assert response.status == 200, (href, response.status)
+    page.locator('[data-filter="code"]').click()
+    page.locator('#search').fill('ａｇｘ')
+    assert page.locator('.entry:visible .entry-link').get_attribute('href') == 'agx/'
+    page.locator('#resetFilters').click()
     images = page.locator('.entry img')
     assert images.count() == 6
     for image in images.all():
@@ -87,16 +91,16 @@ with sync_playwright() as p:
     for width in [320, 390, 768, 1024, 1440]:
         page.set_viewport_size({'width': width, 'height': 1000})
         assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), width
-        assert page.locator('.entry:visible').count() == 11
+        assert page.locator('.entry:visible').count() == COUNTS['all']
         assert page.locator('.entry').evaluate_all('(cards) => cards.every(card => card.getClientRects().length === 1)'), width
         for card in page.locator('.entry').all():
             assert card.evaluate('el => el.scrollWidth <= el.clientWidth + 1'), (width, card.inner_text())
         columns = page.locator('.catalog').evaluate('el => getComputedStyle(el).columnCount')
         assert int(columns) == (1 if width < 641 else 2 if width <= 1100 else 3), (width, columns)
-        measurements.append({'width': width, 'columns': int(columns), 'cards': 11, 'overflow': False})
+        measurements.append({'width': width, 'columns': int(columns), 'cards': COUNTS['all'], 'overflow': False})
     for details in page.locator('.entry details').all():
         details.evaluate('el => el.open = false')
-    OUT.mkdir(exist_ok=True)
+    OUT.mkdir(parents=True, exist_ok=True)
     for name, width, height in [('desktop', 1440, 1000), ('mobile', 390, 844), ('narrow', 320, 844)]:
         page.set_viewport_size({'width': width, 'height': height})
         page.evaluate('document.activeElement?.blur(); window.scrollTo(0, 0)')
@@ -112,7 +116,7 @@ with sync_playwright() as p:
     assert page.locator('.entry, button, input').evaluate_all('(els) => els.every(el => { const s = getComputedStyle(el); return s.animationName === "none" && s.transitionDuration === "0s"; })')
     page.locator('[data-filter="science"]').click()
     page.emulate_media(media='print')
-    assert page.locator('.entry:visible').count() == 11
+    assert page.locator('.entry:visible').count() == COUNTS['all']
     assert page.locator('.browse').is_hidden()
     assert page.locator('.entry details p').evaluate_all('(els) => els.every(el => el.checkVisibility())'), 'Print includes closed details content'
     page.set_viewport_size({'width': 1440, 'height': 1000})
@@ -140,17 +144,85 @@ with sync_playwright() as p:
     context = browser.new_context(java_script_enabled=False, viewport={'width': 390, 'height': 844})
     page = context.new_page()
     page.goto(BASE)
-    assert page.locator('.entry:visible').count() == 11
+    assert page.locator('.entry:visible').count() == COUNTS['all']
     assert page.locator('noscript').is_visible()
     assert page.locator('[data-filter="all"]').is_disabled()
     assert page.locator('#search').is_disabled()
-    assert page.locator('.entry-link').count() == 11
+    assert page.locator('.entry-link').count() == COUNTS['all']
     assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
     page.screenshot(path=str(OUT / 'home-no-js.png'))
     page.emulate_media(media='print')
-    assert page.locator('.entry:visible').count() == 11
+    assert page.locator('.entry:visible').count() == COUNTS['all']
     assert page.locator('.entry details p').evaluate_all('(els) => els.every(el => el.checkVisibility())')
+    context.close()
+    # Exercise a game-shaped fixture without depending on one game engine.
+    context = browser.new_context(viewport={'width': 390, 'height': 844})
+    page = context.new_page()
+    page_errors = []
+    page.on('pageerror', lambda error: page_errors.append(str(error)))
+    agx = BASE + 'agx/'
+    context.route(agx + 'catalog.json', lambda route: route.fulfill(json=[
+        {'id': 'fixture-agx', 'title': '试验飞船 <em>不执行</em>', 'description': '边玩边观察。'},
+        {'id': 'shapes', 'title': '形状工坊', 'description': '试试拼出一图。'},
+        {'id': '../bad', 'title': '无效编号', 'description': '不应显示。'},
+    ]))
+    game = agx + 'games/fixture-agx/'
+    headers = []
+
+    def fixture_game(route):
+        headers.append(route.request.headers)
+        route.fulfill(content_type='text/html', body='<p id="probe"></p><script src="./classic.js"></script>')
+
+    context.route(game + 'index.html?lang=zh-CN', fixture_game)
+    context.route(game + 'classic.js', lambda route: route.fulfill(content_type='text/javascript', body='''
+        let isolated = false;
+        try { void parent.document.body; } catch (e) { isolated = e.name === 'SecurityError'; }
+        document.querySelector('#probe').textContent = `${isolated}|${location.search}|${document.referrer}`;
+    '''))
+    page.goto(BASE)
+    page.locator('.entry-link[href="agx/"]').click()
+    page.get_by_role('heading', name='试验飞船 <em>不执行</em>', exact=True).wait_for()
+    assert page.locator('.game-ticket').count() == 2
+    assert page.locator('.game-ticket em').count() == 0
+    for width in [320, 390, 1200]:
+        page.set_viewport_size({'width': width, 'height': 844})
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth'), width
+        page.screenshot(path=str(OUT / f'agx-library-{width}.png'), full_page=True)
+    page.set_viewport_size({'width': 390, 'height': 844})
+    page.locator('#game-search').fill('形状')
+    assert page.locator('.game-ticket:visible').count() == 1
+    page.locator('#game-search').fill('查无此项')
+    assert page.locator('.game-ticket:visible').count() == 0
+    assert '没有找到' in page.locator('#catalog-status').inner_text()
+    page.locator('#game-search').fill('飞船')
+    page.locator('.game-ticket:visible a').click()
+    frame = page.locator('#game-frame')
+    frame.wait_for()
+    assert frame.get_attribute('sandbox') == 'allow-scripts'
+    assert frame.get_attribute('referrerpolicy') == 'no-referrer'
+    assert frame.evaluate('(el) => el.src') == game + 'index.html?lang=zh-CN'
+    probe = page.frame_locator('#game-frame').locator('#probe')
+    probe.get_by_text('true|?lang=zh-CN|', exact=True).wait_for()
+    assert headers and 'referer' not in headers[0]
+    page.locator('#restart-game').click()
+    probe.get_by_text('true|?lang=zh-CN|', exact=True).wait_for()
+    assert len(headers) == 2
+    assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+    page.locator('a[href="./"]').first.click()
+    assert page.url == agx
+
+    for query in ['', '?id=unknown', '?id=..%2Ffixture-agx', '?id=fixture-agx&id=shapes']:
+        page.goto(agx + 'play.html' + query)
+        page.get_by_text('找不到这款游戏', exact=False).wait_for()
+        assert frame.get_attribute('src') is None
+        assert frame.is_hidden()
+    context.unroute(agx + 'catalog.json')
+    context.route(agx + 'catalog.json', lambda route: route.fulfill(status=503))
+    for path in ['', 'play.html?id=fixture-agx']:
+        page.goto(agx + path)
+        page.get_by_text('暂时读不到游戏目录', exact=False).wait_for()
+    assert not page_errors, page_errors
     context.close()
     browser.close()
     (OUT / 'home-acceptance.json').write_text(json.dumps({'base': BASE, 'destinations': sorted(EXPECTED), 'counts': COUNTS, 'decoded_images': 6, 'viewports': measurements, 'checks': ['combined-search', 'empty/reset', 'keyboard', 'expanded-details', 'reduced-motion', 'print-all', 'no-JS', 'no-storage-writes'], 'console_errors': errors, 'http_failures': failures}, ensure_ascii=False, indent=2))
-print('Homepage acceptance passed: all 11 links; counts 11/4/3/3/1; combined search/reset/empty; keyboard; 6 decoded images; 320/390/768/1024/1440; print; reduced motion; no-JS; no storage writes.')
+print(f'Homepage acceptance passed: all {COUNTS["all"]} links; filters, keyboard, 6 decoded images, five viewports, print and no-JS. AGX shell: search, isolation, classic relative script, restart and invalid links.')

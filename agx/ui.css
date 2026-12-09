@@ -1,0 +1,107 @@
+:root {
+  --paper: #f5f0e5;
+  --card: #fffcf4;
+  --ink: #193d2f;
+  --muted: #46594c;
+  --rule: #aab4a4;
+  --gold: #edcc64;
+  --focus: #9b432c;
+  --serif: "Songti SC", "Noto Serif CJK SC", SimSun, Georgia, serif;
+  --mono: Consolas, "Courier New", monospace;
+}
+* { box-sizing: border-box; }
+[hidden] { display: none !important; }
+body {
+  margin: 0;
+  background: var(--paper);
+  color: var(--ink);
+  font: 1rem/1.7 "Microsoft YaHei", "PingFang SC", "Noto Sans CJK SC", sans-serif;
+  overflow-wrap: anywhere;
+}
+a { color: inherit; text-underline-offset: .25em; }
+button, input { font: inherit; }
+:focus-visible { outline: 3px solid var(--focus); outline-offset: 3px; }
+.wrap { width: min(100% - 2rem, 70rem); margin-inline: auto; }
+.skip { position: fixed; top: .5rem; left: .75rem; z-index: 2; padding: .5rem 1rem; background: var(--card); }
+.skip:not(:focus) { clip-path: inset(50%); }
+.top, footer { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .25rem 1rem; }
+.top { padding-block: .65rem; border-bottom: 2px solid var(--ink); }
+.top a, footer a { min-height: 44px; display: inline-flex; align-items: center; }
+.brand { font-weight: 700; text-decoration: none; }
+.brand:hover { text-decoration: underline; }
+.intro { display: flex; justify-content: space-between; align-items: center; gap: 1.75rem; padding: clamp(1.5rem, 5vw, 3.5rem) 0; }
+.eyebrow { margin: 0 0 .45rem; font: 700 .78rem/1.5 var(--mono); letter-spacing: .12em; color: var(--focus); }
+:where(h1,h2,h3) { font-family: var(--serif); line-height: 1.28; margin: 0; }
+h1 { font-size: clamp(2rem, 5.5vw, 4rem); text-wrap: balance; }
+.wordmark { font-family: Georgia, serif; }
+.intro p:last-child, .play-head p:last-child { margin: .65rem 0 0; color: var(--muted); }
+.steps {
+  padding: .75rem 1.35rem .75rem 2.4rem;
+  margin: 0;
+  background: var(--gold);
+  border: 1px solid var(--ink);
+  box-shadow: 4px 4px 0 var(--ink);
+  flex: 0 0 auto;
+  font-weight: 700;
+}
+.steps li + li { margin-top: .2rem; }
+.steps li::marker { font: 700 .88rem var(--mono); }
+.shelf { border-top: 2px solid var(--ink); padding-top: 1rem; }
+.shelf-head, .play-head { display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: .75rem 1rem; }
+.shelf-head label { display: flex; align-items: center; gap: .65rem; font-size: .93rem; max-width: 100%; }
+.shelf-head input {
+  width: min(16rem, 56vw);
+  min-height: 44px;
+  padding: .4rem .65rem;
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+  background: var(--card);
+  color: var(--ink);
+}
+.status { color: var(--muted); margin: .75rem 0; }
+.status:empty { margin: 0; }
+.tickets { list-style: none; padding: 0; margin: 0; display: grid; grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr)); gap: .85rem; }
+.game-ticket {
+  display: grid;
+  grid-template-columns: auto 1fr;
+  grid-template-rows: auto 1fr auto;
+  align-items: baseline;
+  gap: .55rem .9rem;
+  padding: 1rem;
+  background: var(--card);
+  border: 1px solid var(--rule);
+  border-radius: 3px;
+}
+.game-ticket:focus-within { border-color: var(--ink); }
+.ticket-number { color: var(--ink); background: var(--gold); padding: .16rem .4rem; font: 700 .9rem/1.5 var(--mono); }
+.game-ticket h3 { font-size: 1.25rem; }
+.game-ticket p { grid-column: 2; margin: 0; color: var(--muted); font-size: .96rem; }
+.game-ticket a { grid-column: 2; min-height: 44px; display: inline-flex; align-items: center; justify-self: start; font-weight: 700; }
+.game-ticket a:hover, .top a:hover, footer a:hover { color: var(--focus); }
+.notes { margin: 1.6rem 0 1.25rem; padding: 1rem 1.15rem; background: #e6eddf; }
+.notes h2 { font-size: 1.18rem; }
+.notes p { margin: .45rem 0 0; font-size: .94rem; }
+footer { padding-block: .45rem 1rem; border-top: 1px solid var(--rule); font-size: .86rem; color: var(--muted); }
+.player-wrap { width: min(100% - 1.5rem, 86rem); }
+.play-head { padding-top: 1.15rem; }
+.play-head > div { flex: 1 1 22rem; }
+.play-head h1 { font-size: clamp(1.75rem, 4vw, 2.65rem); }
+.play-head button {
+  background: var(--ink);
+  color: var(--card);
+  border: 1px solid var(--ink);
+  border-radius: 3px;
+  padding: .45rem .8rem;
+  min-height: 44px;
+  cursor: pointer;
+}
+.play-head button:hover { background: var(--card); color: var(--ink); }
+#play-hint { color: var(--muted); margin: .7rem 0; font-size: .92rem; }
+#game-frame { display: block; width: 100%; height: max(440px, 72vh); height: max(440px, 72svh); border: 2px solid var(--ink); background: var(--card); }
+@media (max-width: 38rem) {
+  .intro { display: grid; gap: 1rem; }
+  .steps { justify-self: start; }
+}
+@media (max-width: 54rem) and (orientation: landscape) {
+  #game-frame { height: max(320px, 95svh); }
+}

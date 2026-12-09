@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="referrer" content="no-referrer">
+  <title>试玩 · AGX 游戏游乐馆</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="ui.css">
+  <script type="module" src="ui.mjs"></script>
+</head>
+<body data-page="player">
+  <a class="skip" href="#player">跳到试玩区</a>
+  <header class="top wrap player-wrap">
+    <a class="brand" href="./">← 回游戏书架</a>
+    <a href="credits/">来源与许可</a>
+  </header>
+  <main class="wrap player-wrap" id="player" tabindex="-1">
+    <section class="play-head" aria-labelledby="game-title">
+      <div>
+        <p class="eyebrow">AGX / 试玩桌</p>
+        <h1 id="game-title">试玩 AGX 游戏</h1>
+        <p id="game-description" hidden></p>
+      </div>
+      <button type="button" id="restart-game" hidden>重新开始</button>
+    </section>
+    <p class="status" id="play-status" role="status"><noscript>试玩需要 JavaScript，请启用后再打开本页。</noscript></p>
+    <p id="play-hint" hidden>如果按键没反应，先点一下游戏画面。手机上可试试横屏；需要键盘或鼠标的游戏建议用电脑。</p>
+    <iframe id="game-frame" title="AGX 游戏画面" sandbox="allow-scripts" referrerpolicy="no-referrer" hidden></iframe>
+    <aside class="notes" aria-labelledby="play-notes">
+      <h2 id="play-notes">遇到卡顿？</h2>
+      <p>试试「重新开始」，或回书架换一款。游戏在独立画面中运行，进度可能不会保存；不要输入个人信息。</p>
+    </aside>
+  </main>
+  <footer class="wrap player-wrap"><span>游戏作品归各自作者。</span><a href="credits/">原作者与许可 ↗</a></footer>
+</body>
+</html>

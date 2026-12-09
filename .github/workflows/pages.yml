@@ -66,6 +66,7 @@ jobs:
           python3 tests/robotics_browser.py
           python3 tests/courses_browser.py
           python3 tests/home_browser.py
+          python3 tests/agx_games_browser.py
           python3 tests/python_exams_browser.py
           python3 tests/ability_browser.py
       - uses: actions/configure-pages@v5
@@ -84,6 +85,10 @@ jobs:
           cp -r robotics _site/
           cp -r courses _site/
           cp -r home assets _site/
+          cp -r agx _site/
+          test -s _site/agx/catalog.json
+          test -d _site/agx/games
+          test -d _site/agx/credits
       - uses: actions/upload-pages-artifact@v3
         with:
           path: _site

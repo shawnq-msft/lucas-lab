@@ -1,0 +1,418 @@
+{
+  "liveGallery": "https://agx.cool/#/gamehub",
+  "catalogUrl": "https://hub.gameanything.cc/gamehub/catalog.json",
+  "catalogDate": "2026-12-06",
+  "catalogSha256": "3bce148ef55446751045d5f33977e9372fdf4c1e1b7749589954f3a87ee3ef83",
+  "observedLocalDate": "2026-12-09",
+  "repository": "https://github.com/HKUDS/Game-Anything",
+  "sourceCommit": "b426224c327e9452aed548ae1702b8efd164b75f",
+  "codeLicense": "MIT",
+  "publicGames": 16,
+  "localGames": 16,
+  "omittedGames": [],
+  "modsExcluded": {
+    "url": "https://hub.gameanything.cc/gamehub/mods.json",
+    "hosts": 5,
+    "templates": 5,
+    "previews": 10,
+    "releases": 0
+  },
+  "packages": [
+    {
+      "id": "bridge",
+      "title": "信我，桥能过",
+      "playUrl": "https://bridge.gameanything.cc/game/index.html?lang=zh-CN",
+      "officialArchive": "https://hub.gameanything.cc/gamehub/downloads/bridge.zip",
+      "archiveSize": 243126,
+      "archiveSha256": "bedc66c38f70367778c3a1cc440aaa4a2524d5966c992893279a7f8ec582a935",
+      "files": 35,
+      "localChanges": [
+        "game/index.html",
+        "game/style-pack/tokens.css",
+        "index.html"
+      ],
+      "contributors": [
+        {
+          "name": "Game-Anything Team",
+          "url": "https://github.com/HKUDS/Game-Anything"
+        }
+      ],
+      "upstreamManifestLicenseLabels": {
+        "OFL-1.1": 2,
+        "CC0-1.0": 7,
+        "own": 2
+      }
+    },
+    {
+      "id": "circuits",
+      "title": "点亮小镇",
+      "playUrl": "https://circuits.gameanything.cc/game/index.html?lang=zh-CN",
+      "officialArchive": "https://hub.gameanything.cc/gamehub/downloads/circuits.zip",
+      "archiveSize": 969362,
+      "archiveSha256": "3e22c1818236b5dda1c9b3895bccd302d708bf8e55a8f558fd93b5f231615e6c",
+      "files": 67,
+      "localChanges": [
+        "game/index.html",
+        "game/style-pack/tokens.css",
+        "index.html"
+      ],
+      "contributors": [
+        {
+          "name": "Game-Anything Team",
+          "url": "https://github.com/HKUDS/Game-Anything"
+        }
+      ],
+      "upstreamManifestLicenseLabels": {
+        "OFL-1.1": 2,
+        "CC0-1.0": 8,
+        "Generated for this project; OpenAI output terms assign rights to the user": 33
+      }
+    },
+    {
+      "id": "ecology",
+      "title": "十个冬天",
+      "playUrl": "https://ecology.gameanything.cc/game/index.html?lang=zh-CN",
+      "officialArchive": "https://hub.gameanything.cc/gamehub/downloads/ecology.zip",
+      "archiveSize": 3202259,
+      "archiveSha256": "f0284c1395aa43deb33d1e1d7796c7a39b666c714fddb607d7bcb5cf0665a5ed",
+      "files": 43,
+      "localChanges": [
+        "game/assets/style-textured-wash/OFL.txt",
+        "game/index.html",
+        "game/style.css",
+        "index.html"
+      ],
+      "contributors": [
+        {
+          "name": "Game-Anything Team",
+          "url": "https://github.com/HKUDS/Game-Anything"
+        }
+      ],
+      "upstreamManifestLicenseLabels": {
+        "OFL-1.1": 1,
+        "own": 25
+      }
+    },
+    {
+      "id": "genetics",
+      "title": "开什么花",
+      "playUrl": "https://genetics.gameanything.cc/game/index.html?lang=zh-CN",
+      "officialArchive": "https://hub.gameanything.cc/gamehub/downloads/genetics.zip",
+      "archiveSize": 8712647,
+      "archiveSha256": "de56d921e2d9ef8787aaf96a1ba19e22c1a66d322a895b58b953ce48f8319c89",
+      "files": 48,
+      "localChanges": [
+        "game/index.html",
+        "index.html"
+      ],
+      "contributors": [
+        {
+          "name": "Game-Anything Team",
+          "url": "https://github.com/HKUDS/Game-Anything"
+        }
+      ],
+      "upstreamManifestLicenseLabels": {
+        "own": 34
+      }
+    },
+    {
+      "id": "glider",
+      "title": "滑翔回家",
+      "playUrl": "https://glider.gameanything.cc/game/index.html?lang=zh-CN",
+      "officialArchive": "https://hub.gameanything.cc/gamehub/downloads/glider.zip",
+      "archiveSize": 773531,
+      "archiveSha256": "5f6cf3be61a7fa98365134cb8863374417283205d8c3f54ae9d2dc4318fa01c4",
+      "files": 28,
+      "localChanges": [
+        "game/assets/fonts/OFL.txt",
+        "game/index.html",
+        "game/style.css",
+        "index.html"
+      ],
+      "contributors": [
+        {
+          "name": "Game-Anything Team",
+          "url": "https://github.com/HKUDS/Game-Anything"
+        }
+      ],
+      "upstreamManifestLicenseLabels": {
+        "MIT": 4,
+        "OFL-1.1": 1
+      }
+    },
+    {
+      "id": "hanzi",
+      "title": "拼出个字",
+      "playUrl": "https://hanzi.gameanything.cc/game/index.html?lang=zh-CN",
+      "officialArchive": "https://hub.gameanything.cc/gamehub/downloads/hanzi.zip",
+      "archiveSize": 1962613,
+      "archiveSha256": "182763d57560a1ce3c8d65d2b666ec33889a514ba56dea59992448966bccf6c3",
+      "files": 52,
+      "localChanges": [
+        "game/index.html",
+        "game/style.css",
+        "index.html"
+      ],
+      "contributors": [
+        {
+          "name": "Game-Anything Team",
+          "url": "https://github.com/HKUDS/Game-Anything"
+        }
+      ],
+      "upstreamManifestLicenseLabels": {
+        "OFL-1.1": 2,
+        "CC0-1.0": 6,
+        "own": 29
+      }
+    },
+    {
+      "id": "harmony",
+      "title": "街头乐队",
+      "playUrl": "https://harmony.gameanything.cc/game/index.html?lang=zh-CN",
+      "officialArchive": "https://hub.gameanything.cc/gamehub/downloads/harmony.zip",
+      "archiveSize": 3011281,
+      "archiveSha256": "f483438751e875c11b0bf0ce199aa2d7bcbbe57354bc0c0cbfe82b2d268f1c84",
+      "files": 44,
+      "localChanges": [
+        "game/index.html",
+        "game/tokens.css",
+        "index.html"
+      ],
+      "contributors": [
+        {
+          "name": "Game-Anything Team",
+          "url": "https://github.com/HKUDS/Game-Anything"
+        }
+      ],
+      "upstreamManifestLicenseLabels": {
+        "OFL-1.1": 2,
+        "own": 27
+      }
+    },
+    {
+      "id": "monetary",
+      "title": "央行十二月",
+      "playUrl": "https://monetary.gameanything.cc/game/index.html?lang=zh-CN",
+      "officialArchive": "https://hub.gameanything.cc/gamehub/downloads/monetary.zip",
+      "archiveSize": 6406021,
+      "archiveSha256": "3f45d11d2168e7299096642d778b1e45d70911b18936f3c41392f98e29239d27",
+      "files": 45,
+      "localChanges": [
+        "game/index.html",
+        "game/style-pack/tokens.css",
+        "index.html"
+      ],
+      "contributors": [
+        {
+          "name": "Game-Anything Team",
+          "url": "https://github.com/HKUDS/Game-Anything"
+        }
+      ],
+      "upstreamManifestLicenseLabels": {
+        "OFL-1.1": 2,
+        "CC0-1.0": 2,
+        "own (generated for this package)": 20
+      }
+    },
+    {
+      "id": "objection",
+      "title": "异议！",
+      "playUrl": "https://objection.gameanything.cc/game/index.html?lang=zh-CN",
+      "officialArchive": "https://hub.gameanything.cc/gamehub/downloads/objection.zip",
+      "archiveSize": 783946,
+      "archiveSha256": "fe02f21c91a753963673399a77e7e8bda8e184cf8d1eb7dfa6b6ac576c92f67b",
+      "files": 24,
+      "localChanges": [
+        "game/index.html",
+        "game/vendor/three/LICENSE",
+        "index.html"
+      ],
+      "contributors": [
+        {
+          "name": "Game-Anything Team",
+          "url": "https://github.com/HKUDS/Game-Anything"
+        }
+      ],
+      "upstreamManifestLicenseLabels": {
+        "MIT (three.js)": 1
+      }
+    },
+    {
+      "id": "orbit",
+      "title": "太空快递",
+      "playUrl": "https://orbit.gameanything.cc/game/index.html?lang=zh-CN",
+      "officialArchive": "https://hub.gameanything.cc/gamehub/downloads/orbit.zip",
+      "archiveSize": 1913298,
+      "archiveSha256": "3b5b86c1102e6fd02a815ff6b23e113540f7c64c61a9f82ea3a5baa88f90e318",
+      "files": 40,
+      "localChanges": [
+        "game/index.html",
+        "game/tokens.css",
+        "index.html"
+      ],
+      "contributors": [
+        {
+          "name": "Game-Anything Team",
+          "url": "https://github.com/HKUDS/Game-Anything"
+        }
+      ],
+      "upstreamManifestLicenseLabels": {
+        "own": 23,
+        "OFL-1.1": 2
+      }
+    },
+    {
+      "id": "pharma",
+      "title": "陈阿姨的药",
+      "playUrl": "https://pharma.gameanything.cc/game/index.html?lang=zh-CN",
+      "officialArchive": "https://hub.gameanything.cc/gamehub/downloads/pharma.zip",
+      "archiveSize": 912938,
+      "archiveSha256": "c9ebc9fd072d5b7b00a26c30edb35dbd0e54c212b1c3479e24ffa50bd73a336d",
+      "files": 42,
+      "localChanges": [
+        "game/ga-offline-data.js",
+        "game/i18n/en.json",
+        "game/i18n/zh-CN.json",
+        "game/index.html",
+        "game/style-pack/tokens.css",
+        "index.html"
+      ],
+      "contributors": [
+        {
+          "name": "Game-Anything Team",
+          "url": "https://github.com/HKUDS/Game-Anything"
+        }
+      ],
+      "upstreamManifestLicenseLabels": {
+        "MIT": 3,
+        "OFL-1.1": 2,
+        "CC0-1.0": 9
+      }
+    },
+    {
+      "id": "reaction",
+      "title": "一个原子都不浪费",
+      "playUrl": "https://reaction.gameanything.cc/game/index.html?lang=zh-CN",
+      "officialArchive": "https://hub.gameanything.cc/gamehub/downloads/reaction.zip",
+      "archiveSize": 3595313,
+      "archiveSha256": "86689a8e459333a03a3480ce7770c20a6be5a2bdea3a7d30016f8a238c93fc02",
+      "files": 45,
+      "localChanges": [
+        "game/ga-offline-data.js",
+        "game/i18n/en.json",
+        "game/i18n/zh-CN.json",
+        "game/index.html",
+        "game/tokens.css",
+        "index.html"
+      ],
+      "contributors": [
+        {
+          "name": "Game-Anything Team",
+          "url": "https://github.com/HKUDS/Game-Anything"
+        }
+      ],
+      "upstreamManifestLicenseLabels": {
+        "OFL-1.1": 2,
+        "own": 27
+      }
+    },
+    {
+      "id": "sorter",
+      "title": "大O仓库",
+      "playUrl": "https://sorter.gameanything.cc/game/index.html?lang=zh-CN",
+      "officialArchive": "https://hub.gameanything.cc/gamehub/downloads/sorter.zip",
+      "archiveSize": 106257,
+      "archiveSha256": "39c7d6f4755f8dd791d4548b506c92f275aab979ba3f49d73ab1d3631de28c94",
+      "files": 31,
+      "localChanges": [
+        "game/index.html",
+        "game/style-pack/tokens.css",
+        "index.html"
+      ],
+      "contributors": [
+        {
+          "name": "Game-Anything Team",
+          "url": "https://github.com/HKUDS/Game-Anything"
+        }
+      ],
+      "upstreamManifestLicenseLabels": {
+        "OFL-1.1": 2,
+        "CC0-1.0": 6
+      }
+    },
+    {
+      "id": "traffic",
+      "title": "一路绿灯",
+      "playUrl": "https://traffic.gameanything.cc/game/index.html?lang=zh-CN",
+      "officialArchive": "https://hub.gameanything.cc/gamehub/downloads/traffic.zip",
+      "archiveSize": 928027,
+      "archiveSha256": "5026e2aa8de0142cea6e380723288760251f257340428fb7ba61b348c0e52f19",
+      "files": 45,
+      "localChanges": [
+        "game/index.html",
+        "game/style-pack/tokens.css",
+        "index.html"
+      ],
+      "contributors": [
+        {
+          "name": "Game-Anything Team",
+          "url": "https://github.com/HKUDS/Game-Anything"
+        }
+      ],
+      "upstreamManifestLicenseLabels": {
+        "MIT": 3,
+        "OFL-1.1": 2,
+        "CC0-1.0": 9
+      }
+    },
+    {
+      "id": "triage",
+      "title": "下一位",
+      "playUrl": "https://triage.gameanything.cc/game/index.html?lang=zh-CN",
+      "officialArchive": "https://hub.gameanything.cc/gamehub/downloads/triage.zip",
+      "archiveSize": 126969,
+      "archiveSha256": "a414b88bc19a48afd40de8deb5452b38bdc58b79ee768816c8e9958303c8e799",
+      "files": 33,
+      "localChanges": [
+        "game/ga-offline-data.js",
+        "game/i18n/en.json",
+        "game/i18n/zh-CN.json",
+        "game/index.html",
+        "game/style-pack/tokens.css",
+        "index.html"
+      ],
+      "contributors": [
+        {
+          "name": "Game-Anything Team",
+          "url": "https://github.com/HKUDS/Game-Anything"
+        }
+      ],
+      "upstreamManifestLicenseLabels": {
+        "OFL-1.1": 2,
+        "CC0-1.0": 7
+      }
+    },
+    {
+      "id": "weather",
+      "title": "明日天空",
+      "playUrl": "https://weather.gameanything.cc/game/index.html?lang=zh-CN",
+      "officialArchive": "https://hub.gameanything.cc/gamehub/downloads/weather.zip",
+      "archiveSize": 7722006,
+      "archiveSha256": "5a8bd34000aeaacb2ed6d57213a553fc7b30ecaeb43545bb0d16ae056e7ccdd4",
+      "files": 47,
+      "localChanges": [
+        "game/index.html",
+        "index.html"
+      ],
+      "contributors": [
+        {
+          "name": "Game-Anything Team",
+          "url": "https://github.com/HKUDS/Game-Anything"
+        }
+      ],
+      "upstreamManifestLicenseLabels": {
+        "own (generated for this project; host image tool terms)": 32
+      }
+    }
+  ]
+}

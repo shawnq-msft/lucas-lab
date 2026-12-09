@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="robots" content="noindex,nofollow">
+  <meta name="description" content="在 Lucas Lab 的 AGX 游戏游乐馆挑一款小游戏，读中文简介，再动手摸索。">
+  <title>AGX 游戏游乐馆 · Lucas Lab</title>
+  <link rel="icon" href="../favicon.svg" type="image/svg+xml">
+  <link rel="stylesheet" href="ui.css">
+  <script type="module" src="ui.mjs"></script>
+</head>
+<body data-page="library">
+  <a class="skip" href="#shelf">跳到游戏书架</a>
+  <header class="top wrap">
+    <a class="brand" href="../">← Lucas Lab 首页</a>
+    <a href="credits/">来源与许可</a>
+  </header>
+  <main class="wrap">
+    <section class="intro" aria-labelledby="library-title">
+      <div>
+        <p class="eyebrow">LUCAS LAB / PLAY LIBRARY</p>
+        <h1 id="library-title"><span class="wordmark">AGX</span> 游戏游乐馆</h1>
+        <p>先猜规则，试一局，再说说你的发现。</p>
+      </div>
+      <ol class="steps" aria-label="三步开始">
+        <li>挑一款好奇的</li>
+        <li>看看游戏怎么操作</li>
+        <li>试一局，再换个办法</li>
+      </ol>
+    </section>
+    <section class="shelf" id="shelf" aria-labelledby="shelf-title" tabindex="-1">
+      <div class="shelf-head">
+        <h2 id="shelf-title">游戏书架</h2>
+        <label for="game-search">找游戏 <input id="game-search" type="search" placeholder="输入名称或关键词" autocomplete="off" disabled></label>
+      </div>
+      <p class="status" id="catalog-status" role="status"><noscript>游戏书架需要 JavaScript，请启用后再打开本页。</noscript></p>
+      <ul class="tickets" id="game-list" aria-label="游戏列表"></ul>
+    </section>
+    <aside class="notes" aria-labelledby="notes-title">
+      <h2 id="notes-title">开玩前，看看这里</h2>
+      <p>每款游戏的操作不一样。手机上卡住时，试试横屏；如果需要方向键、鼠标或空格键，就换电脑玩。音量先调小，玩一会儿记得休息。</p>
+      <p>这是本站托管的 AGX 游戏合集，不用注册。别在游戏里填写姓名、学校、密码或其他个人信息；重新开始或关掉页面可能丢失进度。</p>
+    </aside>
+  </main>
+  <footer class="wrap"><span>游戏作品归各自作者；中文导读由 Lucas Lab 整理。</span><a href="credits/">原作者与许可 ↗</a></footer>
+</body>
+</html>
