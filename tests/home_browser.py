@@ -77,12 +77,12 @@ with sync_playwright() as p:
     assert page.locator('.entry:visible .entry-link').get_attribute('href') == 'agx/'
     page.locator('#resetFilters').click()
     images = page.locator('.entry img')
-    assert images.count() == 6
+    assert images.count() == 7
     for image in images.all():
         image.scroll_into_view_if_needed()
         image.evaluate('img => img.loading = "eager"')
         image.evaluate('img => img.decode()')
-        assert image.evaluate('img => img.naturalWidth === 1200 && img.naturalHeight === 800')
+        assert image.evaluate('img => img.naturalWidth === Number(img.getAttribute("width")) && img.naturalHeight === Number(img.getAttribute("height"))')
     for details in page.locator('.entry details').all():
         details.locator('summary').focus()
         page.keyboard.press('Enter')
@@ -224,5 +224,5 @@ with sync_playwright() as p:
     assert not page_errors, page_errors
     context.close()
     browser.close()
-    (OUT / 'home-acceptance.json').write_text(json.dumps({'base': BASE, 'destinations': sorted(EXPECTED), 'counts': COUNTS, 'decoded_images': 6, 'viewports': measurements, 'checks': ['combined-search', 'empty/reset', 'keyboard', 'expanded-details', 'reduced-motion', 'print-all', 'no-JS', 'no-storage-writes'], 'console_errors': errors, 'http_failures': failures}, ensure_ascii=False, indent=2))
-print(f'Homepage acceptance passed: all {COUNTS["all"]} links; filters, keyboard, 6 decoded images, five viewports, print and no-JS. AGX shell: search, isolation, classic relative script, restart and invalid links.')
+    (OUT / 'home-acceptance.json').write_text(json.dumps({'base': BASE, 'destinations': sorted(EXPECTED), 'counts': COUNTS, 'decoded_images': 7, 'viewports': measurements, 'checks': ['combined-search', 'empty/reset', 'keyboard', 'expanded-details', 'reduced-motion', 'print-all', 'no-JS', 'no-storage-writes'], 'console_errors': errors, 'http_failures': failures}, ensure_ascii=False, indent=2))
+print(f'Homepage acceptance passed: all {COUNTS["all"]} links; filters, keyboard, 7 decoded images, five viewports, print and no-JS. AGX shell: search, isolation, classic relative script, restart and invalid links.')

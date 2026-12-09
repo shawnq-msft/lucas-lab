@@ -10,6 +10,19 @@ assert len(rows) == len({r['id'] for r in rows}) == 16
 failures = []
 with sync_playwright() as p:
     browser = p.chromium.launch(args=['--no-sandbox', '--use-angle=swiftshader','--enable-unsafe-swiftshader'])
+    for width, variant in [(1280, 'wide'), (390, 'portrait')]:
+        page = browser.new_page(viewport={'width': width, 'height': 850})
+        page.goto(base+'/agx/')
+        images = page.locator('.game-ticket picture img')
+        images.first.wait_for()
+        assert images.count() == len(rows)
+        for img, row in zip(images.all(), rows):
+            img.evaluate("im => { im.loading = 'eager'; return im.decode(); }")
+            assert img.evaluate('im => im.currentSrc') == f"{base}/agx/covers/{row['id']}-{variant}.webp"
+            assert img.evaluate('im => im.naturalWidth > 0 && im.getBoundingClientRect().width > 0')
+        assert page.evaluate('document.documentElement.scrollWidth <= innerWidth')
+        print(variant, 'covers decoded:', images.count(), flush=True)
+        page.close()
     for row in rows:
         name = row['id']
         if len(sys.argv)>1 and name not in sys.argv[1:]: continue

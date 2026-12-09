@@ -1,0 +1,162 @@
+[
+  {
+    "file": "bridge-wide.webp",
+    "source": "https://hub.gameanything.cc/gamehub/catalog/bridge/store/keyart-16x9.webp",
+    "sha256": "291abc03f11eb6428c034a76428799c261e92fe0dfc6dfe9c1bee5d13e469e3d"
+  },
+  {
+    "file": "bridge-portrait.webp",
+    "source": "https://hub.gameanything.cc/gamehub/catalog/bridge/store/keyart-3x4.webp",
+    "sha256": "5ab81ec20aaec54942c01f97e2cd1522194d6aaceb237457eccb434b523eef99"
+  },
+  {
+    "file": "circuits-wide.webp",
+    "source": "https://hub.gameanything.cc/gamehub/catalog/circuits/store/keyart-16x9.webp",
+    "sha256": "b17fca2c560773c2c67c63f764998bfe71999cfb880573c1ab3870cc0f677be2"
+  },
+  {
+    "file": "circuits-portrait.webp",
+    "source": "https://hub.gameanything.cc/gamehub/catalog/circuits/store/keyart-3x4.webp",
+    "sha256": "47136906ba30743e9154e034fb7d75be0a8261c347fe6398201096bf38663031"
+  },
+  {
+    "file": "ecology-wide.webp",
+    "source": "https://hub.gameanything.cc/gamehub/catalog/ecology/store/keyart-16x9.webp",
+    "sha256": "088b9dce803072c52dbf949da1c4eb3034cf2a95e701a1461a948fa511ab5de4"
+  },
+  {
+    "file": "ecology-portrait.webp",
+    "source": "https://hub.gameanything.cc/gamehub/catalog/ecology/store/keyart-3x4.webp",
+    "sha256": "9af7cd3e98a0ccb91c42b681cad2c478ef0e4c792ad3013411a69657fb403ade"
+  },
+  {
+    "file": "genetics-wide.webp",
+    "source": "https://hub.gameanything.cc/gamehub/catalog/genetics/store/keyart-16x9.webp",
+    "sha256": "2d27a9b07881da1629378c61e01942673a75a26d92720d494ee334d6ae22c64e"
+  },
+  {
+    "file": "genetics-portrait.webp",
+    "source": "https://hub.gameanything.cc/gamehub/catalog/genetics/store/keyart-3x4.webp",
+    "sha256": "a064d43c047b5be09862977f543080dd7b8e0257e7e8bf895af719c93ac5b4d0"
+  },
+  {
+    "file": "glider-wide.webp",
+    "source": "https://hub.gameanything.cc/gamehub/catalog/glider/store/keyart-16x9.webp",
+    "sha256": "c5e93a1e6d9a431782375df2f239a3cd7a09f391ec4b50adcf5842992b824097"
+  },
+  {
+    "file": "glider-portrait.webp",
+    "source": "https://hub.gameanything.cc/gamehub/catalog/glider/store/keyart-3x4.webp",
+    "sha256": "d9cd9e8e948c774742b265b0a7a8f6ba9f52675014de11d34249751ec0c6d68c"
+  },
+  {
+    "file": "hanzi-wide.webp",
+    "source": "https://hub.gameanything.cc/gamehub/catalog/hanzi/store/keyart-16x9.webp",
+    "sha256": "ceb5d51896934086646d6c900ab00c18698d2912fdc38419b7c22d7d26be8ebb"
+  },
+  {
+    "file": "hanzi-portrait.webp",
+    "source": "https://hub.gameanything.cc/gamehub/catalog/hanzi/store/keyart-3x4.webp",
+    "sha256": "0ec2473a0c3eb702b9a6e71bbb200828bedb6fb35aff73c2e64950fd155b161d"
+  },
+  {
+    "file": "harmony-wide.webp",
+    "source": "https://hub.gameanything.cc/gamehub/catalog/harmony/store/keyart-16x9.webp",
+    "sha256": "c3c431e1b0e15f0672c57b9434a0c95c25df0a79156eeee3e50e9aaa9139d6ba"
+  },
+  {
+    "file": "harmony-portrait.webp",
+    "source": "https://hub.gameanything.cc/gamehub/catalog/harmony/store/keyart-3x4.webp",
+    "sha256": "06dd1f9d05348a3cf89df293e9478881ea597148e4c296d8691373579a587476"
+  },
+  {
+    "file": "monetary-wide.webp",
+    "source": "https://hub.gameanything.cc/gamehub/catalog/monetary/store/keyart-16x9.webp",
+    "sha256": "2fd914b3260b652f984c73db184f63001961a5aa69c7b851f6fcf951669ae04a"
+  },
+  {
+    "file": "monetary-portrait.webp",
+    "source": "https://hub.gameanything.cc/gamehub/catalog/monetary/store/keyart-3x4.webp",
+    "sha256": "3914ed12c7efce26bee8bb8d91722a6e02bb8505f44154abe80d8dac7128919a"
+  },
+  {
+    "file": "objection-wide.webp",
+    "source": "https://hub.gameanything.cc/gamehub/catalog/objection/store/keyart-16x9.webp",
+    "sha256": "3c92c475f0feb3673a77ad3ee11ecc8ca53bb18d09062cbf2e9ec3b706d50588"
+  },
+  {
+    "file": "objection-portrait.webp",
+    "source": "https://hub.gameanything.cc/gamehub/catalog/objection/store/keyart-3x4.webp",
+    "sha256": "8dde75e30866f0983ced6fd996cf9e0d69083c33235fad95c50c1eccdcd108de"
+  },
+  {
+    "file": "orbit-wide.webp",
+    "source": "https://hub.gameanything.cc/gamehub/catalog/orbit/store/keyart-16x9.webp",
+    "sha256": "6c04f8ba38719936f38e7c02925e3450e0121d45818ae120db9d32cf0c175581"
+  },
+  {
+    "file": "orbit-portrait.webp",
+    "source": "https://hub.gameanything.cc/gamehub/catalog/orbit/store/keyart-3x4.webp",
+    "sha256": "ea29a98bad0344f8603e731388605ee65ba0bb1a820388178cf841cef8ca9da7"
+  },
+  {
+    "file": "pharma-wide.webp",
+    "source": "https://hub.gameanything.cc/gamehub/catalog/pharma/store/keyart-16x9.webp",
+    "sha256": "8c78d142d75bf1432c90df8f4e2cda7ca96dd3cf80441a762e6defd413cffc62"
+  },
+  {
+    "file": "pharma-portrait.webp",
+    "source": "https://hub.gameanything.cc/gamehub/catalog/pharma/store/keyart-3x4.webp",
+    "sha256": "5bf74193165b85a90e59959b144b7da2130c296dcc25865553ddddf1bb311325"
+  },
+  {
+    "file": "reaction-wide.webp",
+    "source": "https://hub.gameanything.cc/gamehub/catalog/reaction/store/keyart-16x9.webp",
+    "sha256": "3b9c7e60fe5760825e2c1b28dbc9d41176931e9eed753adcdcd2a93fa570dc05"
+  },
+  {
+    "file": "reaction-portrait.webp",
+    "source": "https://hub.gameanything.cc/gamehub/catalog/reaction/store/keyart-3x4.webp",
+    "sha256": "3d284b83b6efe55a4ec161881f0969e0d2bbcfc29d3de31e3996d918b5aab1a3"
+  },
+  {
+    "file": "sorter-wide.webp",
+    "source": "https://hub.gameanything.cc/gamehub/catalog/sorter/store/keyart-16x9.webp",
+    "sha256": "56840063260ca77f7a01761885ffe6a464ad9325ff741de0c817939bb037a629"
+  },
+  {
+    "file": "sorter-portrait.webp",
+    "source": "https://hub.gameanything.cc/gamehub/catalog/sorter/store/keyart-3x4.webp",
+    "sha256": "30254f3f6b16ff8f951c3e82445a68fb8532628cb2678aad1f145c9c1cdd31d9"
+  },
+  {
+    "file": "traffic-wide.webp",
+    "source": "https://hub.gameanything.cc/gamehub/catalog/traffic/store/keyart-16x9.webp",
+    "sha256": "03e0b62a2626e60fc526537eab67d5519f2f934d1031a32a78a51abbda043c1e"
+  },
+  {
+    "file": "traffic-portrait.webp",
+    "source": "https://hub.gameanything.cc/gamehub/catalog/traffic/store/keyart-3x4.webp",
+    "sha256": "0c2c01daacaaeaa56414e1e6b8ead4a17665fe999583df165cbf508b4bb5e0ec"
+  },
+  {
+    "file": "triage-wide.webp",
+    "source": "https://hub.gameanything.cc/gamehub/catalog/triage/store/keyart-16x9.webp",
+    "sha256": "826c763a20b324e90188432926e13a262c25bd5c4e2698004c75e704424f2e35"
+  },
+  {
+    "file": "triage-portrait.webp",
+    "source": "https://hub.gameanything.cc/gamehub/catalog/triage/store/keyart-3x4.webp",
+    "sha256": "10db51cf5ed447f979282bc53d037cc9a4d847a4b6a8bcfb27e9f41244cc91cc"
+  },
+  {
+    "file": "weather-wide.webp",
+    "source": "https://hub.gameanything.cc/gamehub/catalog/weather/store/keyart-16x9.webp",
+    "sha256": "c916d12250c43957ff0e86d3e79ffa201a86b134203e439fb8b58f540d5d8f33"
+  },
+  {
+    "file": "weather-portrait.webp",
+    "source": "https://hub.gameanything.cc/gamehub/catalog/weather/store/keyart-3x4.webp",
+    "sha256": "ca20d166a387b08dd5b111075a83573b4fa7d7003bd4cd7ade0cb0cc0e2ac5a0"
+  }
+]

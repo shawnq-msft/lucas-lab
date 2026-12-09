@@ -54,7 +54,11 @@ class HomeMagazine(unittest.TestCase):
         self.assertEqual({x['data-filter'] for x in parser.filters}, {'all', 'code', 'science', 'contests', 'family'})
     def test_six_local_image_headers_and_disclosures(self):
         text, parser = self.parse()
-        self.assertEqual(len(parser.images), 6)
+        self.assertEqual(len(parser.images), 7)
+        art = [img for img in parser.images if img['src'].startswith('agx/')]
+        self.assertEqual([x['src'] for x in art], ['agx/covers/bridge-wide.webp'])
+        self.assertIn('AGX 官方封面', text)
+        parser.images = [x for x in parser.images if x not in art]
         self.assertEqual({Path(x['src']).stem for x in parser.images}, COVERS)
         self.assertEqual(text.count('<figcaption>AI 生成概念插画'), 6)
         for image in parser.images:
@@ -76,6 +80,9 @@ class HomeMagazine(unittest.TestCase):
             with self.subTest(image=image['src']):
                 path = ROOT / image['src']
                 data = path.read_bytes()
+                if image['src'].startswith('agx/'):
+                    self.assertEqual(webp_dimensions(data), (int(image['width']), int(image['height'])))
+                    continue
                 record = manifest['images'][path.stem]
                 self.assertGreater(len(data), 5000)
                 self.assertEqual(webp_dimensions(data), (int(image['width']), int(image['height'])))

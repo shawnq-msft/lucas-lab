@@ -42,7 +42,17 @@ async function showLibrary() {
     const link = element("a", "开始玩 →");
     link.href = `play.html?id=${encodeURIComponent(game.id)}`;
     link.setAttribute("aria-label", `开始玩：${game.title}`);
-    tile.append(number, title, desc, link);
+    const picture = element("picture", undefined, "ticket-cover");
+    const portrait = element("source");
+    portrait.media = "(max-width: 38rem)";
+    portrait.srcset = `covers/${game.id}-portrait.webp`;
+    const art = element("img");
+    art.src = `covers/${game.id}-wide.webp`;
+    art.alt = ""; // Title immediately follows the decorative publisher art.
+    art.loading = index < 3 ? "eager" : "lazy";
+    art.decoding = "async";
+    picture.append(portrait, art);
+    tile.append(picture, number, title, desc, link);
     return { tile, text: searchText(`${game.title} ${game.description} ${game.id}`) };
   });
   list.append(...tiles.map(({ tile }) => tile));
