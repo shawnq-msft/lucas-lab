@@ -9,7 +9,7 @@ import struct
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-DESTINATIONS = {'practice', 'algorithms', 'tokamak', 'typing', 'computer', 'mali', 'creative', 'camp101', 'school-admissions', 'robotics', 'courses', 'agx', 'courses/math/star-bridge'}
+DESTINATIONS = {'practice', 'algorithms', 'tokamak', 'typing', 'computer', 'mali', 'creative', 'camp101', 'school-admissions', 'robotics', 'courses', 'agx', 'courses/math/star-bridge', 'courses/pet'}
 COVERS = {'robotics', 'python', 'tokamak', 'creative', 'algorithms', 'courses'}
 
 class HomeParser(HTMLParser):
@@ -48,7 +48,7 @@ class HomeMagazine(unittest.TestCase):
     def test_all_destinations_and_category_counts(self):
         text, parser = self.parse()
         self.assertEqual(len(parser.entries), len(DESTINATIONS))
-        self.assertEqual(Counter(x['data-category'] for x in parser.entries), {'code': 5, 'science': 4, 'contests': 3, 'family': 1})
+        self.assertEqual(Counter(x['data-category'] for x in parser.entries), {'code': 5, 'science': 4, 'contests': 4, 'family': 1})
         for destination in DESTINATIONS:
             self.assertEqual(text.count(f'href="{destination}/"'), 1, destination)
         self.assertEqual({x['data-filter'] for x in parser.filters}, {'all', 'code', 'science', 'contests', 'family'})
