@@ -9,7 +9,7 @@ import struct
 import unittest
 
 ROOT = Path(__file__).resolve().parents[1]
-DESTINATIONS = {'practice', 'algorithms', 'tokamak', 'typing', 'computer', 'mali', 'creative', 'camp101', 'school-admissions', 'robotics', 'courses', 'agx'}
+DESTINATIONS = {'practice', 'algorithms', 'tokamak', 'typing', 'computer', 'mali', 'creative', 'camp101', 'school-admissions', 'robotics', 'courses', 'agx', 'courses/math/star-bridge'}
 COVERS = {'robotics', 'python', 'tokamak', 'creative', 'algorithms', 'courses'}
 
 class HomeParser(HTMLParser):
@@ -48,10 +48,20 @@ class HomeMagazine(unittest.TestCase):
     def test_all_destinations_and_category_counts(self):
         text, parser = self.parse()
         self.assertEqual(len(parser.entries), len(DESTINATIONS))
-        self.assertEqual(Counter(x['data-category'] for x in parser.entries), {'code': 5, 'science': 3, 'contests': 3, 'family': 1})
+        self.assertEqual(Counter(x['data-category'] for x in parser.entries), {'code': 5, 'science': 4, 'contests': 3, 'family': 1})
         for destination in DESTINATIONS:
             self.assertEqual(text.count(f'href="{destination}/"'), 1, destination)
         self.assertEqual({x['data-filter'] for x in parser.filters}, {'all', 'code', 'science', 'contests', 'family'})
+    def test_star_bridge_has_a_complete_math_lesson(self):
+        lesson = ROOT / 'courses/math/star-bridge/index.html'
+        self.assertTrue(lesson.is_file())
+        page = lesson.read_text()
+        for section in ['game', 'lab', 'practice', 'apply']:
+            self.assertIn(f'id="{section}"', page)
+            self.assertIn(f'data-view="{section}"', page)
+        for key in ['奇偶性', '抵消', '楼梯灯', 'noindex,nofollow', 'href="../../../"']:
+            self.assertIn(key, page)
+
     def test_six_local_image_headers_and_disclosures(self):
         text, parser = self.parse()
         self.assertEqual(len(parser.images), 7)

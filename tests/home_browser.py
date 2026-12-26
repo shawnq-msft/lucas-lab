@@ -7,8 +7,8 @@ from playwright.sync_api import sync_playwright
 BASE = os.environ.get('LAB_URL', 'http://127.0.0.1:8786/').rstrip('/') + '/'
 ROOT = Path(__file__).resolve().parents[1]
 OUT = Path(os.environ.get('HOME_BROWSER_OUT', ROOT / 'verification'))
-EXPECTED = {'practice/', 'algorithms/', 'tokamak/', 'typing/', 'computer/', 'mali/', 'creative/', 'camp101/', 'school-admissions/', 'robotics/', 'courses/', 'agx/'}
-COUNTS = {'all': len(EXPECTED), 'code': 5, 'science': 3, 'contests': 3, 'family': 1}
+EXPECTED = {'practice/', 'algorithms/', 'tokamak/', 'typing/', 'computer/', 'mali/', 'creative/', 'camp101/', 'school-admissions/', 'robotics/', 'courses/', 'agx/', 'courses/math/star-bridge/'}
+COUNTS = {'all': len(EXPECTED), 'code': 5, 'science': 4, 'contests': 3, 'family': 1}
 
 with sync_playwright() as p:
     cached = sorted((Path.home() / '.cache/ms-playwright').glob('*/chrome-linux64/chrome'))
@@ -43,6 +43,9 @@ with sync_playwright() as p:
         assert f'{count} / {COUNTS["all"]}' in page.locator('#resultCount').inner_text()
         assert button.locator('[data-count]').inner_text() == str(count)
     page.locator('#resetFilters').click()
+    page.locator('#search').fill('数学 星桥')
+    assert page.locator('.entry:visible .entry-link').get_attribute('href') == 'courses/math/star-bridge/'
+    page.locator('#resetFilters').click()
     page.locator('#search').fill('ｐＹｔｈｏｎ')
     assert page.locator('.entry:visible').count() >= 1
     page.locator('#resetFilters').click()
@@ -65,7 +68,7 @@ with sync_playwright() as p:
     assert page.locator('.entry:visible').count() == 1
     page.locator('[data-filter="science"]').focus()
     page.keyboard.press('Enter')
-    assert page.locator('.entry:visible').count() == 3
+    assert page.locator('.entry:visible').count() == COUNTS['science']
     page.locator('#resetFilters').click()
     assert page.locator('.entry-link').evaluate_all('(links) => links.map(link => link.getAttribute("href"))') == original
     # Check every destination; do not claim these requests exercise app runtimes.
