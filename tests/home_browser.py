@@ -7,8 +7,8 @@ from playwright.sync_api import sync_playwright
 BASE = os.environ.get('LAB_URL', 'http://127.0.0.1:8786/').rstrip('/') + '/'
 ROOT = Path(__file__).resolve().parents[1]
 OUT = Path(os.environ.get('HOME_BROWSER_OUT', ROOT / 'verification'))
-EXPECTED = {'practice/', 'algorithms/', 'tokamak/', 'typing/', 'computer/', 'mali/', 'creative/', 'camp101/', 'school-admissions/', 'robotics/', 'courses/', 'agx/', 'courses/math/star-bridge/', 'courses/pet/'}
-COUNTS = {'all': len(EXPECTED), 'code': 5, 'science': 4, 'contests': 4, 'family': 1}
+EXPECTED = {'practice/', 'algorithms/', 'tokamak/', 'typing/', 'computer/', 'mali/', 'creative/', 'camp101/', 'school-admissions/', 'robotics/', 'courses/', 'agx/', 'courses/math/star-bridge/', 'courses/pet/', 'courses/grade5/'}
+COUNTS = {'all': len(EXPECTED), 'code': 5, 'science': 4, 'contests': 5, 'family': 1}
 
 with sync_playwright() as p:
     cached = sorted((Path.home() / '.cache/ms-playwright').glob('*/chrome-linux64/chrome'))
@@ -45,6 +45,9 @@ with sync_playwright() as p:
     page.locator('#resetFilters').click()
     page.locator('#search').fill('数学 星桥')
     assert page.locator('.entry:visible .entry-link').get_attribute('href') == 'courses/math/star-bridge/'
+    page.locator('#resetFilters').click()
+    page.locator('#search').fill('五年级 听写 打字')
+    assert page.locator('.entry:visible .entry-link').get_attribute('href') == 'courses/grade5/'
     page.locator('#resetFilters').click()
     page.locator('#search').fill('PET 语法')
     assert page.locator('.entry:visible .entry-link').get_attribute('href') == 'courses/pet/'
