@@ -53,7 +53,14 @@ with sync_playwright() as pw:
             assert p.evaluate('document.querySelector("svg.scene").getAnimations({subtree:true}).length>0')
             if j==2: shot('unit-'+str(i))
     assert len(seen)==18
-    click('frame',0);click('autoplay');p.wait_for_timeout(200);click('autoplay')
+    assert loc('[data-act=listenScene]').count()==1,'single-sentence replay missing'
+    click('frame',1)
+    click('listenScene');p.wait_for_function('document.querySelector("audio").currentTime>0 && !document.querySelector("audio").paused')
+    p.wait_for_function('document.querySelector("audio").ended',timeout=18000)
+    assert loc('svg.scene').get_attribute('data-scene')=='6-1'
+    if url.startswith('http'):
+        assert p.evaluate('document.querySelector("audio").currentSrc.endsWith("/lesson-audio/story-6-1.mp3")')
+    click('frame',0);click('autoplay');p.wait_for_function('document.querySelector("audio").currentTime>0');click('autoplay')
     assert loc('svg.scene').evaluate('e=>e.getAnimations({subtree:true}).every(a=>a.playState==="paused"||a.playState==="finished")')
     click('autoplay');p.wait_for_selector('svg[data-scene="6-1"]',timeout=17000)
     click('frame',2);click('lang');assert not loc('.caption .cn').is_visible()
@@ -69,8 +76,15 @@ with sync_playwright() as pw:
     print('PASS six animated stories, 18 caption pairs, pause/resume, jump to focus word, no dictation leak, reduced motion')
     click('showCard');assert p.evaluate('typeof Grade5VoiceReady === "boolean"'), 'production voice manifest missing'
     ready=p.evaluate('Grade5VoiceReady');assert loc('[data-act=narrate]').count()==int(ready)
+    assert ready, 'Every English explanation should be playable in this edition'
     if ready:
-        click('narrate');p.wait_for_function('window.media.at(-1).includes("word-") || document.querySelector("audio").currentTime>0')
+        click('narrate');p.wait_for_function('document.querySelector("audio").currentTime>0 && !document.querySelector("audio").paused')
+        assert p.evaluate('document.querySelector("audio").duration>2')
+        if url.startswith('http'):
+            assert p.evaluate('document.querySelector("audio").currentSrc.endsWith("/lesson-audio/word-98.mp3")')
+        click('narrateSlow');p.wait_for_function('document.querySelector("audio").playbackRate===0.8 && document.querySelector("audio").currentTime>0')
+        click('read',98);p.wait_for_function('document.querySelector("audio").playbackRate===1 && document.querySelector("audio").currentTime>0')
+        assert p.evaluate('document.querySelector("audio").duration<4')
         click('showStory');click('autoplay');p.wait_for_function('document.querySelector("audio").currentTime>0');click('autoplay')
         assert p.evaluate('document.querySelector("audio").paused')
     assert not errors,errors

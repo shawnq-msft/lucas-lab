@@ -381,6 +381,7 @@
 }
 .story-controls {
   margin: 16px 0 10px;
+  justify-content: flex-start;
 }
 .story .paused,
 .story.paused * {
@@ -628,6 +629,9 @@
   }
   .story-controls {
     flex-wrap: wrap;
+  }
+  .story-controls button {
+    flex: 1 1 40%;
   }
 }
 

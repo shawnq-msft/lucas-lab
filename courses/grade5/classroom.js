@@ -48,6 +48,7 @@ const Grade5Class = ({ db, btn, esc, pool, volume, save, play, sound, begin, get
 
   let sceneMode = location.hash === '#story',
     frame = 0,
+    single = false,
     playing = false,
     paused = false,
     timer = null,
@@ -56,6 +57,7 @@ const Grade5Class = ({ db, btn, esc, pool, volume, save, play, sound, begin, get
   function stop() {
     clearTimeout(timer);
     timer = null;
+    single = false;
     playing = false;
     paused = false;
     sound.onended = null;
@@ -79,8 +81,8 @@ const Grade5Class = ({ db, btn, esc, pool, volume, save, play, sound, begin, get
       <div aria-live="polite" class="caption"><p lang="en">${focus(line)}</p><p class="cn">${cn}</p></div>
       <div class="frame-pick" aria-label="切换场景">${buttons}</div>
       <p id="audioMsg" class="audio-note" role="status"></p>
-      <div class="row story-controls">${btn('autoplay', '▶ 连续播放', '', 'primary')}${btn('focusWord', `学一学 ${esc(term)} →`, unit, 'outline')}</div>
-      <p class="small">${Grade5VoiceReady ? 'English narration · 英文讲解配音' : '点场景逐句看，点「学一学」听单词。'}</p></section>`;
+      <div class="row story-controls">${btn('autoplay', '▶ 连续播放', '', 'primary')}${Grade5VoiceReady ? btn('listenScene', '听这一句', '', 'outline') : ''}${btn('focusWord', `学一学 ${esc(term)} →`, unit, 'outline')}</div>
+      <p class="small">${Grade5VoiceReady ? 'English narration · 点「听这一句」跟读，读完停在当前画面。' : '点场景逐句看，点「学一学」听单词。'}</p></section>`;
   }
   function paintControl() {
     const b = $('[data-act=autoplay]');
@@ -96,7 +98,7 @@ const Grade5Class = ({ db, btn, esc, pool, volume, save, play, sound, begin, get
   }
   function advanceStory() {
     if (!playing || !$('.story')) return;
-    if (frame === 2) {
+    if (single || frame === 2) {
       stop();
       paintControl();
       return;
@@ -187,6 +189,14 @@ const Grade5Class = ({ db, btn, esc, pool, volume, save, play, sound, begin, get
         break;
       case 'autoplay':
         toggle();
+        break;
+      case 'listenScene':
+        if (!Grade5VoiceReady) return false;
+        stop();
+        single = true;
+        render(false);
+        playScene(false);
+        $('[data-act=listenScene]').focus({ preventScroll: true });
         break;
       case 'focusWord': {
         const term = Grade5Stories[db[id].unit - 1].scenes[frame][0].split('*')[1].toLowerCase();

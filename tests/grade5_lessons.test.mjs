@@ -3,7 +3,7 @@ import test from 'node:test';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath } from 'node:url';
 import { createRequire } from 'node:module';
-import { existsSync } from 'node:fs';
+import { existsSync, readFileSync } from 'node:fs';
 const require = createRequire(import.meta.url);
 const words = require('../courses/grade5/words.js');
 function lessonData() {
@@ -78,4 +78,18 @@ test('speech plan uses only static textbook material, not student data; clips co
   if (ready)
     for (const clip of Object.keys(plan))
       assert.ok(existsSync(new URL('../courses/grade5/' + clip, import.meta.url)));
+});
+
+test('English recordings are installed, complete and separate from answer-free dictation prompts',()=>{
+  assert.equal(require('../courses/grade5/voice.js'),true,'narration not enabled');
+  const stories = require('../courses/grade5/stories.js');
+  const names = words.flatMap(({id})=>[`audio/${id}.mp3`,`lesson-audio/word-${id}.mp3`]);
+  stories.forEach((story,i)=>story.scenes.forEach((_,j)=>names.push(`lesson-audio/story-${i+1}-${j}.mp3`)));
+  const bytes = new Set();
+  for (const name of names){
+    const audio=readFileSync(new URL('../courses/grade5/'+name,import.meta.url));
+    assert.ok(audio.length>2000 && audio[0]===255 && (audio[1]&0xe0)===0xe0,name);
+    bytes.add(audio.toString('base64'));
+  }
+  assert.equal(bytes.size,names.length);
 });

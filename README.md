@@ -37,9 +37,19 @@ LAB_URL=https://shawnq-msft.github.io/lucas-lab/ python3 tests/practice_browser.
 
 `main` 推送后 GitHub Actions 构建、执行测试，仅将指定模块及公共资源作为 Pages artifact 上传；`courses/pet/` 随 `courses/` 发布。测试、源快照不在站点目录内。`build.py` 完全使用仓库内快照，原有两个站点不被修改。
 
-## 五上英语 · 可选配音制作
+## 五上英语 · 英式配音
 
-未授权时，动画使用独立双语字幕，点读和测验沿用既有词条录音。构建网页不需要云账户。`python3 tools/grade5_speech.py` 只检查静态英文讲稿与 SSML，不发起合成。若要为已有的 Azure Speech 资源制作语音，请在本机完成 `az login --use-device-code`，确认订阅、资源权限、用量和计费后，在有 `azure-identity`、`numpy` 和 `soundfile` 的 Python 环境运行：
+当前版使用 Edge TTS 预生成英式英语音频，课堂不调用语音服务，不需要 Azure 登录。听写、打字和点读用独立的单词录音，英文词义与例句只在词汇课中朗读。动画可以连续播放或只听当前一句。仅制作音频时需要网络，输入是固定英文讲稿，不读取学生作答。
+
+用 Python 3.11、`edge-tts==7.4.3`、`numpy`、`soundfile` 和 FFmpeg 制作或校验：
+
+```sh
+python3 tools/grade5_edge.py             # 预览计划，不联网
+python3 tools/grade5_edge.py --render    # 联网合成并缓存，完整性检查通过后写入站点
+python3 tools/grade5_edge.py --verify    # 离线解码、时长、非静音和重复检查
+```
+
+另保留可选的 Azure Speech 工具，不参与当前发布。`python3 tools/grade5_speech.py` 只检查静态英文讲稿与 SSML，不发起合成。若要切换，先完成 `az login --use-device-code`，确认订阅、资源权限、用量和计费，在有 `azure-identity`、`numpy` 和 `soundfile` 的 Python 环境运行，发布前同步更新音源标注：
 
 ```sh
 python3 tools/grade5_speech.py --render --name "$SPEECH_NAME" --group "$RESOURCE_GROUP"
@@ -49,7 +59,7 @@ python3 tools/grade5_speech.py --render --name "$SPEECH_NAME" --group "$RESOURCE
 
 ## 来源与第三方
 
-- 五上英语词条按提供的单元词汇表与字母索引交叉整理，未上传照片。`courses/grade5/audio/` 是使用 [Kokoro-82M](https://huggingface.co/hexgrad/Kokoro-82M)（Apache-2.0，`bf_emma`，英式英语）本地生成的合成朗读，不是教材原声；数字文件名对应 `words.js` 的词条 ID。无在线语音 API 或麦克风权限要求。
+- 五上英语词条按提供的单元词汇表与字母索引交叉整理，未上传照片。`courses/grade5/audio/` 与 `lesson-audio/` 使用 [edge-tts](https://github.com/rany2/edge-tts) 和 `en-GB-HollieNeural` 合成，不是教材原声；词条编号对应 `words.js` 的 ID，分镜按单元和幕编号。无需麦克风权限。
 - Python 练习快照来自 `projects/maodou-python-quest`；Tokamak 来自 `voice-anatomy/figures/tokamak/tokamak-light.html`，原演示的 ITER 等科学来源保留在页面底部。
 - 新增算法工作台为 Lucas Lab 自编。
 - `practice/runtime/` 为 [Pyodide 0.27.7](https://github.com/pyodide/pyodide/releases/tag/0.27.7) 官方发布资源镜像（CDN: https://cdn.jsdelivr.net/pyodide/v0.27.7/full/）。许可证见 `THIRD_PARTY.md` 与同目录 LICENSE。
