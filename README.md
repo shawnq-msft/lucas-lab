@@ -2,7 +2,7 @@
 
 独立中文学习站：**https://shawnq-msft.github.io/lucas-lab/**
 
-- `courses/grade5/`：五年级上册英语。按课本 Unit 1–6 整理 120 个词条，默认练印刷粗体的 45 个新词，不以课标星号或手写标记判定。`everything` 根据字母索引第 64 页归入 Unit 6，`teeth` 是 `tooth` 的复数注释。点读、听写、逐字打字共用一份词表；`#typing` 直达打字模式。听写交卷后判分，打字看首次无误；错词本分开，重练不改原报告。答题进度和最近 30 次记录仅保存在本浏览器，清理站点数据会删除记录。
+- `courses/grade5/`：五年级上册英语。`#learn` 进入双语词汇课，`#story` 进入单元动画。每个词条提供英文解释、中译、双语例句和分块拼写提示（不是音节划分）。6 段原创动画共 18 幕，支持中英对照、隐藏中文、逐幕回看、连续播放和暂停。按课本 Unit 1–6 整理 120 个词条，默认练印刷粗体的 45 个新词，不以课标星号或手写标记判定。`everything` 根据字母索引第 64 页归入 Unit 6，`teeth` 是 `tooth` 的复数注释。点读、听写、逐字打字共用一份词表；`#typing` 直达打字模式。听写交卷后判分，打字看首次无误；错词本分开，重练不改原报告。答题进度和最近 30 次记录仅保存在本浏览器，清理站点数据会删除记录。
 - `courses/pet/`：PET 语法课，12 课、每课 6 题，另有 12 题诊断和独立的 A/B 卷（各 24 题、25 分钟）。自编专项，不是完整模考；客观题按预设答案判分，不能换算官方成绩。限时卷离开页面仍计时；重新打开时若已到时，按保存的答案交卷。只在当前浏览器记录进度、待重练题和最近 40 次报告，可打印。清理站点数据会删除记录。
 - `practice/`：已有星矿探险 Python 游戏模拟，六关、首次/复测两套题组、分级提示、行动回放、本机保存、JSON 导出。自制模拟，非官方赛事平台。
 - `algorithms/`：数组、栈、队列、二分查找、冒泡排序、广度优先搜索。单步/自动演示、预测练习、正误反馈、提示、学习记录与导出。
@@ -20,13 +20,14 @@ python3 -m unittest discover -s tests -p test_build.py -v
 python3 -m unittest discover -s sources/practice -p test_engine.py -v
 node --test tests/model.test.mjs
 node --test tests/pet.test.mjs
-node --test tests/grade5.test.mjs
+node --test tests/grade5.test.mjs tests/grade5_lessons.test.mjs
 # 另一个终端：python3 -m http.server 8786 --bind 127.0.0.1
 # Python 环境需安装 playwright，且 playwright install chromium
 python3 tests/browser.py
 python3 tests/practice_browser.py
 python3 tests/pet_browser.py
 python3 tests/grade5_browser.py
+LAB_URL=http://127.0.0.1:8786/ python3 tests/grade5_lessons_browser.py
 # 线上回归
 LAB_URL=https://shawnq-msft.github.io/lucas-lab/ python3 tests/browser.py
 LAB_URL=https://shawnq-msft.github.io/lucas-lab/ python3 tests/practice_browser.py
@@ -35,6 +36,16 @@ LAB_URL=https://shawnq-msft.github.io/lucas-lab/ python3 tests/practice_browser.
 截图、浏览器报告、模拟测试导出的记录均写入忽略的 `verification/`，不发布成儿童的真实学习记录。`sources/practice/test_engine.py` 含家长参考解答，学生页面不展示。浏览器自动化使用独立 Chromium 测试上下文，不读取私人登录/学习记录。
 
 `main` 推送后 GitHub Actions 构建、执行测试，仅将指定模块及公共资源作为 Pages artifact 上传；`courses/pet/` 随 `courses/` 发布。测试、源快照不在站点目录内。`build.py` 完全使用仓库内快照，原有两个站点不被修改。
+
+## 五上英语 · 可选配音制作
+
+未授权时，动画使用独立双语字幕，点读和测验沿用既有词条录音。构建网页不需要云账户。`python3 tools/grade5_speech.py` 只检查静态英文讲稿与 SSML，不发起合成。若要为已有的 Azure Speech 资源制作语音，请在本机完成 `az login --use-device-code`，确认订阅、资源权限、用量和计费后，在有 `azure-identity`、`numpy` 和 `soundfile` 的 Python 环境运行：
+
+```sh
+python3 tools/grade5_speech.py --render --name "$SPEECH_NAME" --group "$RESOURCE_GROUP"
+```
+
+此命令会调用 Azure Speech、产生用量，使用 `AzureCliCredential` 和 Microsoft Entra 身份；不创建云资源。它只发送固定的英文词条、释义、例句和分镜英文，不读答题记录。请勿把账户配置、令牌或密钥提交到仓库。全部录音通过解码校验后，工具才将音频复制到 `audio/` 和 `lesson-audio/` 并开启 `voice.js`。重新运行浏览器测试和人工试听后再部署。工具本身、验证目录和本地缓存不进入 Pages。
 
 ## 来源与第三方
 

@@ -1,0 +1,81 @@
+import assert from 'node:assert/strict';
+import test from 'node:test';
+import { execFileSync } from 'node:child_process';
+import { fileURLToPath } from 'node:url';
+import { createRequire } from 'node:module';
+import { existsSync } from 'node:fs';
+const require = createRequire(import.meta.url);
+const words = require('../courses/grade5/words.js');
+function lessonData() {
+  assert.ok(
+    existsSync(new URL('../courses/grade5/lessons.js', import.meta.url)),
+    'Bilingual lesson bank missing',
+  );
+  return require('../courses/grade5/lessons.js');
+}
+test('one bilingual explanation, contextual example and exact spelling build per headword', () => {
+  const notes = lessonData();
+  assert.deepEqual(Object.keys(notes).sort(), words.map((w) => w.en).sort());
+  for (const w of words) {
+    const { chunks, meaning, meaningZh, line, lineZh } = notes[w.en];
+    assert.equal(chunks.join(''), w.en);
+    assert.ok(chunks.length > 1 && chunks.every(Boolean));
+    assert.match(meaning, /^[A-Z].*[.!?]$/);
+    assert.ok(meaning.split(' ').length >= 5, w.en);
+    assert.ok(!/[\u4e00-\u9fff]/.test(meaning + line));
+    for (const zh of [meaningZh, lineZh]) assert.match(zh, /[\u4e00-\u9fff]/);
+    assert.equal(line.split('*').length, 3, w.en);
+    assert.equal(line.split('*')[1].toLowerCase(), w.en.toLowerCase());
+  }
+});
+test('six illustrated stories use new words from the matching unit and have bilingual captions', () => {
+  const file = '../courses/grade5/stories.js';
+  assert.ok(existsSync(new URL(file, import.meta.url)), 'storyboards missing');
+  const stories = require(file);
+  assert.equal(stories.length, 6);
+  for (const [index, story] of stories.entries()) {
+    assert.equal(story.scenes.length, 3);
+    assert.ok(story.title && story.zh);
+    for (const [en, zh] of story.scenes) {
+      const focus = en.split('*')[1];
+      assert.ok(
+        words.some(
+          (w) => w.fresh && w.unit === index + 1 && w.en.toLowerCase() === focus?.toLowerCase(),
+        ),
+        en,
+      );
+      assert.equal(en.split('*').length, 3);
+      assert.match(zh, /[\u4e00-\u9fff]/);
+    }
+  }
+});
+test('speech plan uses only static textbook material, not student data; clips cover every word and scene', () => {
+  const path = '../tools/grade5_speech.py';
+  const file = new URL(path, import.meta.url);
+  assert.ok(existsSync(file), 'offline Azure speech planner missing');
+  const plan = JSON.parse(
+    execFileSync('python3', [fileURLToPath(file), '--plan'], { encoding: 'utf8' }),
+  );
+  const stories = require('../courses/grade5/stories.js'),
+    notes = lessonData();
+  assert.equal(Object.keys(plan).length, words.length * 2 + stories.flatMap((s) => s.scenes).length);
+  for (const { id, en } of words) {
+    assert.equal(plan[`audio/${id}.mp3`], en);
+    assert.equal(
+      plan[`lesson-audio/word-${id}.mp3`],
+      notes[en].meaning + ' ' + notes[en].line.replaceAll('*', ''),
+    );
+  }
+  stories.forEach((story, i) =>
+    story.scenes.forEach(([text], j) =>
+      assert.equal(plan[`lesson-audio/story-${i + 1}-${j}.mp3`], text.replaceAll('*', '')),
+    ),
+  );
+  assert.ok(Object.values(plan).every((s) => !/[\u4e00-\u9fff]/.test(s)));
+  assert.ok(existsSync(new URL('../courses/grade5/voice.js', import.meta.url)));
+  const ready = require('../courses/grade5/voice.js');
+  assert.equal(typeof ready, 'boolean');
+  if (ready)
+    for (const clip of Object.keys(plan))
+      assert.ok(existsSync(new URL('../courses/grade5/' + clip, import.meta.url)));
+});

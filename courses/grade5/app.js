@@ -7,7 +7,13 @@
     main = $('main'),
     sound = $('#sound'),
     dialog = $('dialog');
-  const labels = { listen: '听写测验', typing: '打字练习', list: '单元词表', log: '错词与记录' };
+  const labels = {
+    learn: '双语课',
+    listen: '听写测验',
+    typing: '打字练习',
+    list: '单元词表',
+    log: '错词与记录',
+  };
   const topics = [
     '全册混合',
     '人物与活动',
@@ -19,7 +25,12 @@
   ];
   const reply = { ok: '正确', case: '大小写', blank: '未答', spelling: '拼写', slip: '已改正' };
   let state = restore(null),
-    view = location.hash === '#typing' ? 'typing' : 'listen',
+    view =
+      location.hash === '#typing'
+        ? 'typing'
+        : ['#learn', '#story'].includes(location.hash)
+          ? 'learn'
+          : 'listen',
     reportIndex = 0;
   try {
     state = restore(localStorage.getItem(key));
@@ -57,6 +68,19 @@
         target.textContent = '未能播放，请检查网络、音量及媒体权限，再点一次播放。';
     });
   }
+  const classroom = Grade5Class({
+    db,
+    btn,
+    esc,
+    pool,
+    volume,
+    save,
+    play,
+    sound,
+    begin,
+    getState: () => state,
+    render,
+  });
   function menu() {
     const n = state.unit,
       list = view === 'list';
@@ -75,7 +99,7 @@
     const selector = `<div class="switch">${btn('scope', '只练新词', 'new', '', pressed(state.fresh))}${btn('scope', '全部词汇', 'all', '', pressed(!state.fresh))}</div>`;
     return `<section class="headline"><div><div class="tag">GRADE 5　/　TERM 1</div><h1>五年级英语 <span>上册</span></h1></div>${selector}</section>
  <div class="layout"><aside><div class="row"><h2>选择单元</h2><span>${state.fresh ? '粗体新词' : '全部词汇'}</span></div><div class="units">${units}</div><p class="small note">粗体是本册新词。课本上的星号标注课标二级词，不代表新词。</p></aside>
- <article class="paper">${list ? wordList(ids) : setup(ids)}</article></div>`;
+ <article class="paper">${view === 'learn' ? classroom.html() : list ? wordList(ids) : setup(ids)}</article></div>`;
   }
   function wordList(ids) {
     return `<div class="row"><h2>${titleOf(state.unit)} · ${ids.length} 词</h2>${btn('tab', '去听写 →', 'listen', 'outline')}</div>
@@ -83,7 +107,7 @@
  <ol class="words">${ids
    .map((i) => {
      const w = db[i];
-     return `<li class="word">${btn('read', volume, i, 'speaker', `aria-label="朗读 ${w.en}"`)}<div><span lang="en">${w.fresh ? `<strong>${w.en}</strong>` : w.en}</span><span class="meaning">${w.zh}</span></div><small>U${w.unit} · p.${w.page}</small></li>`;
+     return `<li class="word">${btn('read', volume, i, 'speaker', `aria-label="朗读 ${w.en}"`)}<div><span lang="en">${w.fresh ? `<strong>${w.en}</strong>` : w.en}</span><span class="gloss" lang="en">${esc(Grade5Lessons[w.en].meaning)}</span><span class="meaning">${w.zh}</span></div><div class="tail"><small>U${w.unit} · p.${w.page}</small>${btn('learnId', '讲解 →', i, 'go-lesson')}</div></li>`;
    })
    .join(
      '',
@@ -101,7 +125,9 @@
       )
       .join('');
     return `<div class="board"><div class="tag">${state.unit ? 'UNIT ' + pad(state.unit) : 'ALL UNITS'}　/　${topics[state.unit]}</div><h2>${typing ? '看词打字' : '听音写词'}</h2>
+ <p lang="en" class="en-help">${typing ? 'Copy the word. Check each letter as you type.' : 'Listen and spell. You can replay each word.'}</p>
  <p>${typing ? '对照英文输入。每打一个字母，就能看到拼对了没有。' : '先听发音，再写下单词。交卷前看不到答案，可以反复听。'}</p></div>
+ <div class="row lesson-link">${btn('tab', '先看双语课 · Learn →', 'learn', 'link')}</div>
  <div class="fields"><label>本轮词数<select id="size">${options}</select></label>
  <label>出题顺序<select id="order"><option value="mix" ${state.random ? 'selected' : ''}>随机不重复</option><option value="book" ${state.random ? '' : 'selected'}>课本顺序</option></select></label></div>
  <label class="check"><input type="checkbox" id="strict" ${state.strict ? 'checked' : ''}>区分大小写<span>（星期、国家名和称谓等）</span></label>
@@ -226,7 +252,7 @@
       word = db[r.ids[i]];
     return `<div class="narrow">${head(r)}<article class="paper">
  <div class="board typer"><div class="row"><span class="tag">UNIT ${word.unit} · p.${word.page}${word.fresh ? ' · 新词' : ''}</span>${btn('play', volume + '听发音', '', 'slow')}</div>
- <div id="target" lang="en" aria-label="${word.en}"></div><p>${word.zh}</p></div>${audioNotice}
+ <div id="target" lang="en" aria-label="${word.en}"></div><p lang="en" class="en-help">${esc(Grade5Lessons[word.en].meaning)}</p><p>${word.zh}</p></div>${audioNotice}
  <label class="entry-label" for="entry">照着上面的词打字 <small>${r.strict ? '区分大小写' : '不区分大小写'}</small></label>${entry(r.answers[i])}
  <p id="hint" role="status"></p>
  <div class="row step">${btn('skip', '跳过本词')}${btn('advance', i === r.ids.length - 1 ? '完成练习 →' : '下一词 →', '', 'primary', 'disabled')}</div>
@@ -302,6 +328,14 @@
   }
   function action(act, val) {
     const r = state.round;
+    if (!r && view === 'learn' && classroom.action(act, val)) return;
+    if (['unit', 'scope', 'tab'].includes(act)) classroom.reset();
+    if (act === 'learnId') {
+      view = 'learn';
+      classroom.openWord(+val);
+      window.scrollTo(0, 0);
+      return;
+    }
     if (dialog.open) dialog.close();
     if (act === 'cancel') return;
     if (act === 'advance' || act === 'skip') {
@@ -372,11 +406,27 @@
     }
     if (act === 'tab') {
       view = val;
+      if (val === 'learn') classroom.setStory(false, false);
+      try {
+        history.replaceState(
+          null,
+          '',
+          location.pathname + location.search + (val === 'learn' ? '#learn' : ''),
+        );
+      } catch {
+        /* Some local files limit history writes. */
+      }
       render();
       return;
     }
-    if (act === 'unit') state.unit = +val;
-    if (act === 'scope') state.fresh = val === 'new';
+    if (act === 'unit') {
+      state.unit = +val;
+      state.lesson = null;
+    }
+    if (act === 'scope') {
+      state.fresh = val === 'new';
+      state.lesson = null;
+    }
     save();
     render(false);
     const selected = $(`[data-act="${act}"][data-val="${val}"]`);
@@ -388,6 +438,11 @@
   });
   document.addEventListener('change', (e) => {
     const el = e.target;
+    if (el.id === 'wordPick') {
+      classroom.choose(+el.value);
+      $('#wordPick').focus({ preventScroll: true });
+      return;
+    }
     if (el.id === 'size') {
       state.size = +el.value;
       $('#qty').textContent = state.size || pool(state.unit, state.fresh).length;
@@ -427,8 +482,13 @@
   });
   addEventListener('hashchange', () => {
     if (state.round) return;
-    if (location.hash === '#typing' || location.hash === '') {
-      view = location.hash ? 'typing' : 'listen';
+    if (['#typing', '#learn', '#story', ''].includes(location.hash)) {
+      classroom.setStory(location.hash === '#story', false);
+      view = ['#learn', '#story'].includes(location.hash)
+        ? 'learn'
+        : location.hash
+          ? 'typing'
+          : 'listen';
       render();
     }
   });
@@ -441,6 +501,7 @@
       return;
     }
     if (dialog.open) dialog.close();
+    classroom.reset();
     state = restore(e.newValue);
     view = 'listen';
     render();

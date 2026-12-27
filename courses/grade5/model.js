@@ -62,6 +62,7 @@ const Grade5 = ((words) => {
     try {
       const data = JSON.parse(raw);
       if (!data) return result;
+      if (Number.isInteger(data.lesson) && words[data.lesson]) result.lesson = data.lesson;
       if (validRound(data.round)) result.round = data.round;
       for (const key of ['listen', 'typing'])
         if (validIds(data.missed?.[key])) result.missed[key] = data.missed[key];
