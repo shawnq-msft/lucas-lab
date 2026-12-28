@@ -75,6 +75,36 @@ summary{cursor:pointer;padding-block:11px;font-weight:600;color:var(--key)}
  #sky{padding-inline:1.5%}#chapter{font-size:.83em}#lamps{gap:2px}#orders{font-size:15px}#lamps b{font-size:.8em}
 }
 @media(max-width:360px){section{padding:12px}nav button{font-size:13px}#sky{padding-inline:0}footer{gap:5px}footer button{font-size:14px;padding-inline:7px}}
+/* One compact, opt-in guide for the visible exercise. */
+#voice{position:sticky;top:0;z-index:3;display:grid;grid-template-columns:minmax(0,1fr) auto;align-items:center;column-gap:14px;background:#f0f4eb;border:1px solid var(--line);border-top:0;padding:9px clamp(12px,3vw,28px) 5px;font-size:15px}
+#voiceTitle{grid-row:1;grid-column:1;color:var(--key);font-weight:600;line-height:1.4}
+.voice-controls{grid-row:1 / span 2;grid-column:2;display:flex;align-items:center;gap:6px}
+.voice-controls button,#rate{display:inline-flex;gap:6px;align-items:center;justify-content:center;padding:6px 10px;border-radius:7px;font:inherit;min-width:44px;min-height:44px}
+#listen{background:var(--key);color:white;border-color:var(--key);font-weight:600}
+#listen::before{content:'';border-left:10px solid;border-top:7px solid transparent;border-bottom:7px solid transparent}
+#listen.playing::before{border:solid currentColor;border-width:0 4px;height:14px;width:4px}
+#rate{background:var(--card);border:1px solid #9cae9e;color:var(--ink);padding-inline:5px;cursor:pointer}
+#scriptToggle[aria-expanded=true]{background:var(--card);border-color:var(--ink)}
+.timeline{grid-row:2;grid-column:1;display:flex;align-items:center;gap:10px;min-width:0}
+#seek{width:100%;min-width:0;height:32px;margin:0;cursor:pointer;accent-color:var(--key)}
+#clock{font:13px/1.5 ui-monospace,monospace;white-space:nowrap;color:var(--soft)}
+#caption,#transcript,#voiceError{grid-column:1 / -1;font-size:16px;line-height:1.6;margin:3px 0 6px}
+#caption{min-height:1.6em}
+#transcript{max-height:9.6em;overflow:auto;padding-right:5px}
+#voiceError{color:var(--rust)}
+#voice:has(#transcript:not([hidden])){position:static}
+html{scroll-padding-top:150px}
+@media(max-width:710px){
+ #voice{display:flex;flex-direction:column;align-items:stretch;gap:1px;font-size:14px}
+ #voiceTitle{order:-1;margin-bottom:5px}
+ .voice-controls{justify-content:flex-start;gap:7px}
+ #scriptToggle{margin-left:auto}
+ #caption{min-height:3.2em}
+ #seek{height:34px}
+ html{scroll-padding-top:205px}
+}
+@media(max-height:560px){#voice{position:static}html{scroll-padding-top:10px}}
+@media(max-width:355px){.voice-controls{gap:4px}.voice-controls button{padding-inline:6px}}
 </style>
 </head>
 <body>
@@ -86,6 +116,26 @@ summary{cursor:pointer;padding-block:11px;font-weight:600;color:var(--key)}
 <button data-view="game">闯关</button><button data-view="lab">找规律</button>
 <button data-view="practice">独立练习</button><button data-view="apply">生活应用</button>
 </nav>
+<aside id="voice" hidden aria-label="普通话语音讲解">
+<audio id="narration" preload="none"></audio>
+<div class="voice-controls">
+  <button type="button" id="listen">听讲解</button>
+  <button type="button" id="replay" aria-label="从头重听">重听</button>
+  <select id="rate" aria-label="讲解语速">
+    <option value="0.8">0.8×</option><option value="1" selected>1.0×</option>
+    <option value="1.25">1.25×</option><option value="1.5">1.5×</option>
+  </select>
+  <button type="button" id="scriptToggle" aria-controls="transcript" aria-expanded="false">讲稿</button>
+</div>
+<div id="voiceTitle" aria-live="polite"></div>
+<div class="timeline">
+  <input type="range" id="seek" aria-label="讲解进度" min="0" value="0" step="0.01">
+  <span id="clock"></span>
+</div>
+<p id="caption" hidden></p>
+<div id="transcript" hidden tabindex="0" aria-label="本段讲稿"></div>
+<p id="voiceError" role="status" hidden>语音未能播放，请点重试，或展开讲稿阅读。</p>
+</aside>
 <section id="game">
 <div class="line"><h2>让星星同时亮起来</h2><span id="chapter"></span></div>
 <p>点一颗星，它和左右紧挨着的星都会切换：暗的变亮，亮的变暗。</p>
@@ -107,7 +157,7 @@ summary{cursor:pointer;padding-block:11px;font-weight:600;color:var(--key)}
 <div id="reason" role="status"></div>
 <footer><button id="clear">恢复四步</button><button id="clue">给点提示</button><button class="go" id="toQuiz" hidden>试一道新题 →</button></footer>
 </section>
-<section id="practice" hidden>
+<section id="practice" data-track="predict" hidden>
 <h2>不动手，能预测结果吗？</h2>
 <div>5 颗星一开始全暗。按一颗星，它和紧挨着它的星都会切换亮暗。现在依次按：</div>
 <strong>2 号　→　3 号　→　2 号</strong>
@@ -116,7 +166,7 @@ summary{cursor:pointer;padding-block:11px;font-weight:600;color:var(--key)}
 <div class="reply" role="status"></div>
 <footer><button data-back="lab">回到实验</button><button class="go" id="toCase" hidden>去查开关记录 →</button></footer>
 </section>
-<section id="apply" hidden>
+<section id="apply" data-track="stairs" hidden>
 <h2>楼梯灯的记录漏了几次？</h2>
 <div>楼上和楼下的开关控制同一盏灯。每拨一次，灯就亮暗互换。灯开始时是灭的，结束时也是灭的。</div>
 <div>记录表上写着：<b>楼上 17 次，楼下 8 次。</b>开关和灯都正常，没有别的控制方式。记录只可能漏记，不会多记。</div>
@@ -125,8 +175,8 @@ summary{cursor:pointer;padding-block:11px;font-weight:600;color:var(--key)}
 <div class="reply" role="status"></div>
 <div id="review" hidden>
 <b>换你当老师：</b>能说出两个不同的漏记次数，证明我们没法确定具体漏了几次吗？
-<details><summary>想好了，核对例子</summary>漏 1 次，总共就是 26 次；漏 3 次，总共就是 28 次。两种情况都能让灯回到熄灭状态。</details>
-<details><summary>再想一步：连发两次“关灯”也能抵消吗？</summary>不能保证。比如灯原来亮着，第一次“关灯”后灭了，第二次仍然灭。只有每次都在两种状态之间切换，才可以这样两两抵消。</details>
+<details data-track="examples"><summary>想好了，核对例子</summary>漏 1 次，总共就是 26 次；漏 3 次，总共就是 28 次。两种情况都能让灯回到熄灭状态。</details>
+<details data-track="switch"><summary>再想一步：连发两次“关灯”也能抵消吗？</summary>不能保证。比如灯原来亮着，第一次“关灯”后灭了，第二次仍然灭。只有每次都在两种状态之间切换，才可以这样两两抵消。</details>
 </div>
 <footer><button data-back="practice">回到练习</button><button id="restart" hidden>重新挑战</button></footer>
 </section>
@@ -144,6 +194,7 @@ let level=0,lights=[],past=[];
 function flip(row,i){return row.map((state,j)=>Math.abs(j-i)<=1 ? 1-state : state)}
 function draw(){
   const done=lights.every(Boolean);
+  el('game').dataset.track=done ? `win${level+1}` : ['start','alternate','long'][level];
   el('undo').disabled=!past.length;
   el('hint').hidden=done;
   el('next').hidden=!done;
@@ -192,6 +243,7 @@ function suggest(row){
 el('hint').onclick=()=>{
   const i=suggest(lights);
   if(i==null)return;
+  el('game').dataset.track='hint';
   sky.children[i].setAttribute('data-tip','');
   el('msg').textContent=`先猜一猜：点 ${i+1} 号后，哪些星会变亮，哪些会变暗？再点它试试。`;
 };
@@ -215,6 +267,7 @@ function show(){
    return `<div data-on="${n%2===1}">${labStar}<b>${i+1} 号${n%2?'亮':'暗'}</b><small>变 ${n} 次</small></div>`;
  }).join('');
  const solved=skip.size===2&&!dark.length;
+ $('lab').dataset.track=solved?'parity':skip.size===2?'retry':'experiment';
  $('toQuiz').hidden=!solved;
  $('clue').hidden=solved;
  if(solved){
@@ -235,7 +288,7 @@ plan.forEach((n,i)=>{
  $('orders').append(b);
 });
 $('clear').onclick=()=>{skip.clear();show()};
-$('clue').onclick=()=>{$('reason').textContent='找一找：哪两步改变的是同一组星星？如果这组星星都少变两次，结果会不同吗？'};
+$('clue').onclick=()=>{$('lab').dataset.track='clue';$('reason').textContent='找一找：哪两步改变的是同一组星星？如果这组星星都少变两次，结果会不同吗？'};
 const tabs=Array.from(document.querySelectorAll('nav button'));
 function view(name,focus=true){
  tabs.forEach((b,i)=>{
@@ -257,6 +310,8 @@ function quiz(id,answers,correct,follow){
    b.onclick=()=>{
      for(const item of list.children)item.setAttribute('aria-pressed',String(item===b));
      panel.querySelector('.reply').textContent=feedback;
+     panel.dataset.track=(id==='practice'?['neighbor','predictOk','left']:['onlyOne','even','stairsOk'])[i];
+     if(id==='apply') panel.querySelectorAll('details').forEach(d=>d.open=false);
      follow.forEach(k=>$(k).hidden=i!==correct);
    };
    list.append(b);
@@ -273,6 +328,8 @@ quiz('apply',[
  ['漏了奇数次，但具体次数不确定','对！灯从灭回到灭，实际拨动次数一定是偶数。记录了 17 + 8 = 25 次，是奇数。奇数要加上奇数才能变成偶数，所以漏记的次数一定是奇数。']
 ],2,['review','restart']);
 $('restart').onclick=()=>{
+ $('practice').dataset.track='predict';
+ $('apply').dataset.track='stairs';
  document.querySelectorAll('.choices button').forEach(b=>b.setAttribute('aria-pressed','false'));
  document.querySelectorAll('.reply').forEach(e=>e.textContent='');
  document.querySelectorAll('details').forEach(d=>d.open=false);
@@ -282,5 +339,7 @@ $('restart').onclick=()=>{
 view('game',false);
 show();
 </script>
+<script src="tracks.js"></script>
+<script src="narration.js"></script>
 </body>
 </html>
