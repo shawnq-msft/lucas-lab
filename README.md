@@ -2,7 +2,7 @@
 
 独立中文学习站：**https://shawnq-msft.github.io/lucas-lab/**
 
-- `courses/grade5/`：五年级上册英语。`#learn` 进入双语词汇课，`#story` 进入单元动画。每个词条提供英文解释、中译、双语例句和分块拼写提示（不是音节划分）。6 段原创动画共 18 幕，支持中英对照、隐藏中文、逐幕回看、连续播放和暂停。按课本 Unit 1–6 整理 120 个词条，默认练印刷粗体的 45 个新词，不以课标星号或手写标记判定。`everything` 根据字母索引第 64 页归入 Unit 6，`teeth` 是 `tooth` 的复数注释。点读、听写、逐字打字共用一份词表；`#typing` 直达打字模式。听写交卷后判分，打字看首次无误；错词本分开，重练不改原报告。答题进度和最近 30 次记录仅保存在本浏览器，清理站点数据会删除记录。
+- `courses/grade5/`：五年级上册英语。`#learn` 进入双语词汇课，`#story` 进入单元动画。每个词条提供英文解释、中译、双语例句和分块拼写提示（不是音节划分）。首页目录的六个 `#story-1` 至 `#story-6` 链接直达各单元。6 段原创动画共 120 幕，每个词条有独立画面、例句和英式旁白，支持中英对照、隐藏中文、逐幕回看、连续播放和暂停。连续播放到末尾转入全单元词汇卡，最后一张可开始同组听写。按课本 Unit 1–6 整理 120 个词条，默认练印刷粗体的 45 个新词，不以课标星号或手写标记判定。`everything` 根据字母索引第 64 页归入 Unit 6，`teeth` 是 `tooth` 的复数注释。点读、听写、逐字打字共用一份词表；`#typing` 直达打字模式。听写交卷后判分，打字看首次无误；错词本分开，重练不改原报告。`#review` 汇集听写错词及漏答，保留旧版待订正词。第一次间隔 10 分钟，之后每次到期听写正确（含大小写），从答对当天起分别间隔 1、3、7、14、30 个本地日历日；最后一轮通过后归档。早练不跳级，错了重新从 10 分钟开始。间隔是教学安排，并非对个人记忆力的预测；无后台通知或跨设备同步。答题进度和最近 30 次记录仅保存在本浏览器，清理站点数据会删除记录。
 - `courses/pet/`：PET 语法课，12 课、每课 6 题，另有 12 题诊断和独立的 A/B 卷（各 24 题、25 分钟）。自编专项，不是完整模考；客观题按预设答案判分，不能换算官方成绩。限时卷离开页面仍计时；重新打开时若已到时，按保存的答案交卷。只在当前浏览器记录进度、待重练题和最近 40 次报告，可打印。清理站点数据会删除记录。
 - `practice/`：已有星矿探险 Python 游戏模拟，六关、首次/复测两套题组、分级提示、行动回放、本机保存、JSON 导出。自制模拟，非官方赛事平台。
 - `algorithms/`：数组、栈、队列、二分查找、冒泡排序、广度优先搜索。单步/自动演示、预测练习、正误反馈、提示、学习记录与导出。
@@ -20,7 +20,7 @@ python3 -m unittest discover -s tests -p test_build.py -v
 python3 -m unittest discover -s sources/practice -p test_engine.py -v
 node --test tests/model.test.mjs
 node --test tests/pet.test.mjs
-node --test tests/grade5.test.mjs tests/grade5_lessons.test.mjs
+node --test tests/grade5.test.mjs tests/grade5_lessons.test.mjs tests/grade5_review.test.mjs
 # 另一个终端：python3 -m http.server 8786 --bind 127.0.0.1
 # Python 环境需安装 playwright，且 playwright install chromium
 python3 tests/browser.py
@@ -28,6 +28,7 @@ python3 tests/practice_browser.py
 python3 tests/pet_browser.py
 python3 tests/grade5_browser.py
 LAB_URL=http://127.0.0.1:8786/ python3 tests/grade5_lessons_browser.py
+LAB_URL=http://127.0.0.1:8786/ python3 tests/grade5_journey.py
 # 线上回归
 LAB_URL=https://shawnq-msft.github.io/lucas-lab/ python3 tests/browser.py
 LAB_URL=https://shawnq-msft.github.io/lucas-lab/ python3 tests/practice_browser.py

@@ -48,9 +48,50 @@ const Grade5 = ((words) => {
       r.slips.every((v) => typeof v === 'boolean')
     );
   }
+  // The first retrieval is timed. Later reviews use the learner's local calendar day.
+  const intervals = [1, 3, 7, 14, 30];
+  function localDay(at, delta = 0) {
+    const d = new Date(at);
+    return new Date(d.getFullYear(), d.getMonth(), d.getDate() + delta).getTime();
+  }
+  function due(s, now = Date.now()) {
+    return Object.keys(s.review)
+      .map(Number)
+      .filter((id) => s.review[id].next !== null && s.review[id].next <= now)
+      .sort(
+        (a, b) =>
+          s.review[a].next - s.review[b].next || s.review[b].errors - s.review[a].errors || a - b,
+      );
+  }
+  function schedule(s, id, index, m, now) {
+    const r = s.round,
+      prior = s.review[id];
+    if (m !== 'ok') {
+      s.review[id] = {
+        stage: 0,
+        next: now + 600000,
+        last: now,
+        errors: (prior?.errors || 0) + 1,
+        lastWrong: r.answers[index],
+        reason: m,
+      };
+    } else if (
+      prior &&
+      prior.next !== null &&
+      r.started >= prior.next &&
+      now >= prior.next &&
+      mark(words[id].en, r.answers[index], true) === 'ok'
+    ) {
+      const days = intervals[prior.stage];
+      prior.stage++;
+      prior.last = now;
+      prior.next = days === undefined ? null : localDay(now, days);
+    }
+  }
   function restore(raw) {
     const result = {
       round: null,
+      review: {},
       missed: { listen: [], typing: [] },
       history: [],
       unit: 1,
@@ -77,6 +118,39 @@ const Grade5 = ((words) => {
               h.marks.every((m) => ['ok', 'case', 'blank', 'spelling', 'slip'].includes(m)),
           )
           .slice(0, 30);
+      const dateOK = (n) => Number.isSafeInteger(n) && n >= 0 && n < 8.64e15;
+      for (const { id } of words) {
+        const rec = data.review?.[id];
+        if (
+          rec &&
+          Number.isInteger(rec.stage) &&
+          rec.stage >= 0 &&
+          rec.stage <= intervals.length + 1 &&
+          (rec.stage === intervals.length + 1 ? rec.next === null : dateOK(rec.next)) &&
+          dateOK(rec.last) &&
+          Number.isSafeInteger(rec.errors) &&
+          rec.errors > 0 &&
+          typeof rec.lastWrong === 'string' &&
+          rec.lastWrong.length <= 64 &&
+          ['blank', 'case', 'spelling', 'legacy'].includes(rec.reason)
+        ) {
+          const { stage, next, last, errors, lastWrong, reason } = rec;
+          result.review[id] = { stage, next, last, errors, lastWrong, reason };
+        } else if (result.missed.listen.includes(id)) {
+          const h = result.history.find(
+            (h) => h.mode === 'listen' && h.ids.includes(id) && h.marks[h.ids.indexOf(id)] !== 'ok',
+          );
+          const pos = h?.ids.indexOf(id);
+          result.review[id] = {
+            stage: 0,
+            next: 0,
+            last: h?.ended || 0,
+            errors: 1,
+            lastWrong: h?.answers[pos] ?? '',
+            reason: h?.marks[pos] || 'legacy',
+          };
+        }
+      }
       if (Number.isInteger(data.unit) && data.unit >= 0 && data.unit <= 6) result.unit = data.unit;
       for (const k of ['fresh', 'strict', 'random'])
         if (typeof data[k] === 'boolean') result[k] = data[k];
@@ -105,6 +179,7 @@ const Grade5 = ((words) => {
     const marks = r.ids.map((id, i) => {
       let m = mark(words[id].en, r.answers[i], r.strict);
       if (m === 'ok' && r.mode === 'typing' && r.slips[i]) m = 'slip';
+      if (r.mode === 'listen') schedule(s, id, i, m, now);
       if (m === 'ok') missed.delete(id);
       else missed.add(id);
       return m;
@@ -113,6 +188,6 @@ const Grade5 = ((words) => {
     s.history = [{ ...r, marks, ended: now }, ...s.history].slice(0, 30);
     s.round = null;
   }
-  return { pool, draw, mark, start, finish, restore };
+  return { pool, draw, mark, start, finish, restore, due, localDay, intervals };
 })(typeof Grade5Words === 'undefined' ? require('./words.js') : Grade5Words);
 if (typeof module !== 'undefined' && module.exports) module.exports = Grade5;

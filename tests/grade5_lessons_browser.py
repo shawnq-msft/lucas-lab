@@ -16,7 +16,9 @@ with sync_playwright() as pw:
     p.on('console',lambda m:errors.append(m.text) if m.type=='error' else None)
     p.add_init_script("window.media=[];document.addEventListener('playing',e=>window.media.push(e.target.currentSrc.slice(-34)),true)")
     loc=p.locator
-    def click(a,v=None):loc(f'[data-act="{a}"]'+(f'[data-val="{v}"]' if v!=None else '')).first.click()
+    def click(a,v=None):
+        if a=='frame':loc('#scenePick').select_option(str(v));return
+        loc(f'[data-act="{a}"]'+(f'[data-val="{v}"]' if v!=None else '')).first.click()
     def fit():assert p.evaluate('document.documentElement.scrollWidth<=innerWidth'),p.url
     def shot(name):p.screenshot(path=str(out/(name+'.png')))
     p.goto(url+'#learn',timeout=35000)
@@ -46,13 +48,13 @@ with sync_playwright() as pw:
     seen=set()
     for i in range(1,7):
         click('unit',i)
-        for j in range(3):
+        for j in range([18,17,20,21,20,24][i-1]):
             click('frame',j);fit();assert loc('.caption mark').is_visible() and loc('.caption .cn').is_visible()
             assert loc('svg.scene').get_attribute('data-scene')==f'{i}-{j}'
             seen.add(loc('.caption [lang=en]').inner_text())
             assert p.evaluate('document.querySelector("svg.scene").getAnimations({subtree:true}).length>0')
             if j==2: shot('unit-'+str(i))
-    assert len(seen)==18
+    assert len(seen)==120
     assert loc('[data-act=listenScene]').count()==1,'single-sentence replay missing'
     click('frame',1)
     click('listenScene');p.wait_for_function('document.querySelector("audio").currentTime>0 && !document.querySelector("audio").paused')
@@ -73,7 +75,7 @@ with sync_playwright() as pw:
     p.emulate_media(reduced_motion='reduce');click('showStory');click('frame',1)
     assert p.evaluate('document.querySelector("svg.scene").getAnimations({subtree:true}).length===0')
     assert not errors,errors
-    print('PASS six animated stories, 18 caption pairs, pause/resume, jump to focus word, no dictation leak, reduced motion')
+    print('PASS six animated stories, 120 caption pairs, pause/resume, jump to focus word, no dictation leak, reduced motion')
     click('showCard');assert p.evaluate('typeof Grade5VoiceReady === "boolean"'), 'production voice manifest missing'
     ready=p.evaluate('Grade5VoiceReady');assert loc('[data-act=narrate]').count()==int(ready)
     assert ready, 'Every English explanation should be playable in this edition'

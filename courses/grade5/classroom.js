@@ -42,11 +42,11 @@ const Grade5Class = ({ db, btn, esc, pool, volume, save, play, sound, begin, get
     <div class="teaching explain"><h3>Meaning <span class="cn">词义</span></h3><p lang="en">${esc(data.meaning)}</p><p class="cn">${esc(data.meaningZh)}</p></div>
     <div class="teaching example"><h3>In a sentence <span class="cn">放进句子</span></h3><p lang="en">${focus(data.line)}</p><p class="cn">${esc(data.lineZh)}</p></div>
     <p class="audio-note" id="audioMsg" role="status"></p>
-    <div class="row class-actions">${btn('wordPrev', '← 上一词', '', 'outline', !i ? 'disabled' : '')}${btn('build', '重播拼写', '', 'link')}${btn('wordNext', i === ids.length - 1 ? '回到首词 ↻' : '下一词 →', '', 'primary')}</div>
-    <div class="practice-set"><span>Practise · 本组 ${ids.length} 词</span>${btn('set', '打字', 'typing')}${btn('set', '听写', 'listen')}</div></section>`;
+    <div class="row class-actions">${btn('wordPrev', '← 上一词', '', 'outline', !i ? 'disabled' : '')}${btn('build', '重播拼写', '', 'link')}${i === ids.length - 1 ? btn('listenSet', '开始听写 →', '', 'primary') : btn('wordNext', '下一词 →', '', 'primary')}</div>
+    <div class="practice-set"><span>Practise · 本组 ${ids.length} 词</span>${btn('set', '打字', 'typing')}${btn('set', '③ 本组听写', 'listen', 'outline')}</div></section>`;
   }
 
-  let sceneMode = location.hash === '#story',
+  let sceneMode = false,
     frame = 0,
     single = false,
     playing = false,
@@ -71,18 +71,41 @@ const Grade5Class = ({ db, btn, esc, pool, volume, save, play, sound, begin, get
     const story = Grade5Stories[unit - 1],
       [line, cn] = story.scenes[frame];
     const term = line.split('*')[1];
-    const buttons = story.scenes
-      .map(([s], i) =>
-        btn('frame', `${i + 1}　${esc(s.split('*')[1])}`, i, '', `aria-pressed="${frame === i}"`),
+    const count = story.scenes.length;
+    const picker = story.scenes
+      .map(
+        ([s], n) =>
+          `<option value="${n}" ${n === frame ? 'selected' : ''}>${n + 1}. ${esc(s.split('*')[1])}</option>`,
       )
       .join('');
+    const list = story.scenes
+      .map(([s], n) => btn('frame', esc(s.split('*')[1]), n, '', `aria-pressed="${frame === n}"`))
+      .join('');
     return `<section class="story"><h3 lang="en">${story.title} <span class="cn" lang="zh-CN">${story.zh}</span></h3>
+      <div class="scene-index"><label for="scenePick">第 ${frame + 1} / ${count} 幕</label><select id="scenePick" aria-label="选择分镜">${picker}</select></div>
       <div class="theatre">${Grade5Scene(unit, frame)}</div>
       <div aria-live="polite" class="caption"><p lang="en">${focus(line)}</p><p class="cn">${cn}</p></div>
-      <div class="frame-pick" aria-label="切换场景">${buttons}</div>
       <p id="audioMsg" class="audio-note" role="status"></p>
-      <div class="row story-controls">${btn('autoplay', '▶ 连续播放', '', 'primary')}${Grade5VoiceReady ? btn('listenScene', '听这一句', '', 'outline') : ''}${btn('focusWord', `学一学 ${esc(term)} →`, unit, 'outline')}</div>
-      <p class="small">${Grade5VoiceReady ? 'English narration · 点「听这一句」跟读，读完停在当前画面。' : '点场景逐句看，点「学一学」听单词。'}</p></section>`;
+      <div class="row story-controls">${btn('backScene', '上一幕', '', 'outline', frame ? '' : 'disabled')}${btn('autoplay', '▶ 连续播放', '', 'primary')}${Grade5VoiceReady ? btn('listenScene', '听这一句', '', 'outline') : ''}${btn('nextScene', frame + 1 === count ? '去词汇卡 →' : '下一幕', '', 'outline')}</div>
+      <div class="row scene-cta">${btn('focusWord', `学一学 ${esc(term)}`, unit, 'link')}${btn('cards', `本单元词汇卡 · ${count} 词 →`, unit, 'primary')}</div>
+      <p class="small">连续播放完本集后进入词汇卡。点「听这一句」跟读，播完留在当前画面。</p>
+      <details class="all-frames"><summary>本集词汇 · ${count} 词</summary><div class="frame-pick">${list}</div></details></section>`;
+  }
+  const currentUnit = () => getState().unit || 1;
+  const isLast = () => frame === Grade5Stories[currentUnit() - 1].scenes.length - 1;
+  function showCards() {
+    const s = getState();
+    s.unit = currentUnit();
+    s.fresh = false;
+    setStory(false);
+    choose(pool(s.unit, false)[0]);
+    $('.lesson-nav').scrollIntoView({ block: 'nearest' });
+  }
+  function chooseFrame(n) {
+    stop();
+    frame = n;
+    render(false);
+    paintControl();
   }
   function paintControl() {
     const b = $('[data-act=autoplay]');
@@ -92,13 +115,17 @@ const Grade5Class = ({ db, btn, esc, pool, volume, save, play, sound, begin, get
       ? 'Ⅱ 暂停'
       : paused
         ? '▶ 继续播放'
-        : frame === 2
-          ? '↻ 从头播放'
+        : isLast()
+          ? '▶ 播完进词卡'
           : '▶ 连续播放';
   }
   function advanceStory() {
     if (!playing || !$('.story')) return;
-    if (single || frame === 2) {
+    if (!single && isLast()) {
+      showCards();
+      return;
+    }
+    if (single) {
       stop();
       paintControl();
       return;
@@ -111,7 +138,7 @@ const Grade5Class = ({ db, btn, esc, pool, volume, save, play, sound, begin, get
     playing = true;
     paused = false;
     paintControl();
-    const unit = db[pick().id].unit;
+    const unit = currentUnit();
     if (Grade5VoiceReady) {
       if (!resume) {
         sound.src = source(clip('story', `${unit}-${frame}`));
@@ -143,14 +170,13 @@ const Grade5Class = ({ db, btn, esc, pool, volume, save, play, sound, begin, get
       return;
     }
     if (!paused) {
-      if (frame === 2) frame = 0;
       render(false);
     }
     playScene(paused);
   }
   function html() {
     const { ids, id } = pick();
-    return `<div class="lesson${englishOnly ? ' english-only' : ''}"><div class="row lesson-nav"><div class="lesson-tabs">${btn('showCard', '词汇课 · Words', '', '', `aria-pressed="${!sceneMode}"`)}${btn('showStory', '动画课 · Story', '', '', `aria-pressed="${sceneMode}"`)}</div>${cnButton()}</div>${sceneMode ? show(db[id].unit) : card(ids, id)}</div>`;
+    return `<div class="lesson${englishOnly ? ' english-only' : ''}"><div class="row lesson-nav"><div class="lesson-tabs">${btn('showStory', '① 动画课', '', '', `aria-pressed="${sceneMode}"`)}${btn('showCard', '② 词汇卡', '', '', `aria-pressed="${!sceneMode}"`)}</div>${cnButton()}</div>${sceneMode ? show(currentUnit()) : card(ids, id)}</div>`;
   }
   function choose(id) {
     const s = getState();
@@ -162,7 +188,14 @@ const Grade5Class = ({ db, btn, esc, pool, volume, save, play, sound, begin, get
     const { id, ids } = pick(),
       idx = ids.indexOf(id);
     switch (act) {
-      case 'showCard':
+      case 'showCard': {
+        if (!sceneMode) break;
+        const s = getState();
+        s.fresh = false;
+        const focus = Grade5Stories[currentUnit() - 1].scenes[frame][0].split('*')[1].toLowerCase();
+        openWord(db.find((w) => w.unit === currentUnit() && w.en.toLowerCase() === focus).id);
+        break;
+      }
       case 'showStory':
         setStory(act === 'showStory');
         render(false);
@@ -182,10 +215,21 @@ const Grade5Class = ({ db, btn, esc, pool, volume, save, play, sound, begin, get
         break;
       }
       case 'frame':
+        chooseFrame(+val);
+        break;
+      case 'backScene':
+        chooseFrame(Math.max(0, frame - 1));
+        break;
+      case 'nextScene':
+        if (isLast()) showCards();
+        else chooseFrame(frame + 1);
+        break;
+      case 'cards':
+        showCards();
+        break;
+      case 'listenSet':
         stop();
-        frame = +val;
-        render(false);
-        paintControl();
+        begin('listen', ids);
         break;
       case 'autoplay':
         toggle();
@@ -199,9 +243,10 @@ const Grade5Class = ({ db, btn, esc, pool, volume, save, play, sound, begin, get
         $('[data-act=listenScene]').focus({ preventScroll: true });
         break;
       case 'focusWord': {
-        const term = Grade5Stories[db[id].unit - 1].scenes[frame][0].split('*')[1].toLowerCase();
-        const word = db.find((w) => w.unit === db[id].unit && w.en.toLowerCase() === term);
+        const term = Grade5Stories[currentUnit() - 1].scenes[frame][0].split('*')[1].toLowerCase();
+        const word = db.find((w) => w.unit === currentUnit() && w.en.toLowerCase() === term);
         setStory(false);
+        if (!word.fresh) getState().fresh = false;
         choose(word.id);
         play(word.id);
         break;
@@ -223,10 +268,13 @@ const Grade5Class = ({ db, btn, esc, pool, volume, save, play, sound, begin, get
       case 'wordNext':
       case 'wordPrev': {
         choose(ids[(idx + (act === 'wordNext' ? 1 : -1) + ids.length) % ids.length]);
-        $(`[data-act=${act}]`).focus({ preventScroll: true });
+        const fallback = act === 'wordNext' ? 'listenSet' : 'wordNext';
+        const target = $(`[data-act=${act}]:enabled`) ?? $(`[data-act=${fallback}]`);
+        target.focus({ preventScroll: true });
         break;
       }
       case 'set':
+        stop();
         begin(val, ids);
         break;
       default:
@@ -237,9 +285,10 @@ const Grade5Class = ({ db, btn, esc, pool, volume, save, play, sound, begin, get
   function setStory(active, updateHash = true) {
     reset();
     sceneMode = active;
+    if (active && !getState().unit) getState().unit = 1;
     if (updateHash)
       try {
-        history.replaceState(null, '', active ? '#story' : '#learn');
+        history.replaceState(null, '', active ? '#story-' + currentUnit() : '#learn');
       } catch {
         /* Local file navigation can be restricted. */
       }
@@ -248,5 +297,5 @@ const Grade5Class = ({ db, btn, esc, pool, volume, save, play, sound, begin, get
     setStory(false);
     choose(id);
   }
-  return { html, action, choose, openWord, reset, setStory };
+  return { html, action, choose, chooseFrame, openWord, reset, setStory, storyMode: () => sceneMode };
 };

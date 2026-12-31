@@ -12,7 +12,7 @@
     listen: '听写测验',
     typing: '打字练习',
     list: '单元词表',
-    log: '错词与记录',
+    log: '错题本',
   };
   const topics = [
     '全册混合',
@@ -25,12 +25,7 @@
   ];
   const reply = { ok: '正确', case: '大小写', blank: '未答', spelling: '拼写', slip: '已改正' };
   let state = restore(null),
-    view =
-      location.hash === '#typing'
-        ? 'typing'
-        : ['#learn', '#story'].includes(location.hash)
-          ? 'learn'
-          : 'listen',
+    view = 'listen',
     reportIndex = 0;
   try {
     state = restore(localStorage.getItem(key));
@@ -83,22 +78,25 @@
   });
   function menu() {
     const n = state.unit,
-      list = view === 'list';
+      list = view === 'list',
+      story = view === 'learn' && classroom.storyMode();
     const ids = pool(n, state.fresh);
-    const units = [1, 2, 3, 4, 5, 6, 0]
+    const units = (story ? [1, 2, 3, 4, 5, 6] : [1, 2, 3, 4, 5, 6, 0])
       .map((i) =>
         btn(
           'unit',
-          `<span>${titleOf(i)}</span><span class="desc">${topics[i]}</span><small>${pool(i, state.fresh).length} 词</small>`,
+          `<span>${titleOf(i)}</span><span class="desc">${topics[i]}</span><small>${pool(i, story ? false : state.fresh).length} 词</small>`,
           i,
           'unit',
           pressed(i === n),
         ),
       )
       .join('');
-    const selector = `<div class="switch">${btn('scope', '只练新词', 'new', '', pressed(state.fresh))}${btn('scope', '全部词汇', 'all', '', pressed(!state.fresh))}</div>`;
+    const selector = story
+      ? `<span class="journey-label">动画课 → 词汇卡 → 听写 → 错题复习</span>`
+      : `<div class="switch">${btn('scope', '只练新词', 'new', '', pressed(state.fresh))}${btn('scope', '全部词汇', 'all', '', pressed(!state.fresh))}</div>`;
     return `<section class="headline"><div><div class="tag">GRADE 5　/　TERM 1</div><h1>五年级英语 <span>上册</span></h1></div>${selector}</section>
- <div class="layout"><aside><div class="row"><h2>选择单元</h2><span>${state.fresh ? '粗体新词' : '全部词汇'}</span></div><div class="units">${units}</div><p class="small note">粗体是本册新词。课本上的星号标注课标二级词，不代表新词。</p></aside>
+ <div class="layout"><aside><div class="row"><h2>选择单元</h2><span>${story ? '动画含全单元' : state.fresh ? '粗体新词' : '全部词汇'}</span></div><div class="units${story ? ' episode-units' : ''}">${units}</div><p class="small note">粗体是本册新词。课本上的星号标注课标二级词，不代表新词。</p></aside>
  <article class="paper">${view === 'learn' ? classroom.html() : list ? wordList(ids) : setup(ids)}</article></div>`;
   }
   function wordList(ids) {
@@ -200,19 +198,97 @@
  <article class="paper"><div class="row"><div><div class="tag">${range(h.ids)}　/　${resultName(h.mode)}</div><h2 id="score">${good} / ${n}</h2></div><div class="small">${stamp(h)}<br>用时 ${Math.floor(secs / 60)} 分 ${secs % 60} 秒</div></div>
  <p class="summary">${good === n ? '全部正确！' : `正确率 ${Math.round((100 * good) / n)}% · 本轮需复习 ${n - good} 词`} ${typing ? `· ${speed} 字符/分（按最终打对的字符和本轮总用时计算）` : `· 未答 ${missing(h)} 题`}</p>
  <div class="row tools">${good < n ? btn('retry', '重练错词 · ' + (n - good), '', 'primary') : ''}${btn('swap', typing ? '同组听写 →' : '同组打字 →', '', good < n ? 'outline' : 'primary')}${btn('tab', '重新选词', h.mode)}</div>
+ ${typing ? '' : `<div class="row notebook-link"><span>${n > good ? '本次错词和漏答已收录。新错词 10 分钟后复习。' : '到期后按课本拼写答对，才会进入下一次间隔。'}</span>${btn('notebook', '去错题本 →', '', 'outline')}</div>`}
  ${audioNotice}<h3>逐词核对</h3><ol class="words">${items}</ol></article></div>`;
   }
+  const dueNow = () => Grade5.due(state);
+  function when(next, now = Date.now()) {
+    if (next === null) return '本轮周期完成';
+    if (next <= now) return '现在复习';
+    const mins = Math.ceil((next - now) / 60000);
+    if (mins <= 10) return `${mins} 分钟后`;
+    const time = new Date(next);
+    const label =
+      Grade5.localDay(now, 1) === Grade5.localDay(next)
+        ? '明天'
+        : time.toLocaleDateString('zh-CN', { month: 'short', day: 'numeric' });
+    return (
+      label +
+      (next === Grade5.localDay(next) ? '' : ` ${pad(time.getHours())}:${pad(time.getMinutes())}`)
+    );
+  }
+  const reviewStamp = () =>
+    Object.values(state.review)
+      .map((r) => when(r.next))
+      .join('|');
+  function notebook() {
+    const ids = Object.keys(state.review).map(Number);
+    const ready = dueNow();
+    const wait = ids
+      .filter((id) => state.review[id].next !== null && !ready.includes(id))
+      .sort((a, b) => state.review[a].next - state.review[b].next);
+    const done = ids.filter((id) => state.review[id].next === null);
+    const rows = (set) =>
+      set
+        .map((id) => {
+          const rec = state.review[id],
+            w = db[id];
+          const last =
+            rec.reason === 'legacy'
+              ? '旧版错词'
+              : rec.reason === 'blank'
+                ? '上次漏答'
+                : `上次错写：<span lang="en">${esc(rec.lastWrong)}</span>`;
+          const ticks = Grade5.intervals.length + 1;
+          return `<li class="review-item"><div class="row"><div class="review-head">${btn('read', volume, id, 'speaker', `aria-label="朗读 ${w.en}"`)}<div><b lang="en">${esc(w.en)}</b><p class="meaning">U${w.unit} · ${w.zh}</p></div></div>
+        ${btn('reviewCard', '看词卡 →', id, 'link')}</div><p class="small">${last}　·　累计错 ${rec.errors} 次</p>
+        <div class="row review-line"><span data-stage="${rec.stage}">间隔答对 ${rec.stage}/${ticks}</span><b>${when(rec.next)}</b></div></li>`;
+        })
+        .join('');
+    const list = (name, title, items) =>
+      items.length
+        ? `<details class="queue-list" id="${name}"><summary>${title} · ${items.length} 词</summary><ol class="words">${rows(items)}</ol></details>`
+        : '';
+    return `<section class="paper recall" data-stamp="${esc(reviewStamp())}"><div class="row"><div><div class="tag">SPACED REVIEW　/　听写错题本</div><h2 id="dueTitle">到期复习 · ${ready.length} 词</h2></div>
+      ${btn('due', ready.length ? '开始复习听写 →' : '暂无到期词', '', 'primary', ready.length ? '' : 'disabled')}</div>
+      <p class="small">${wait.length ? `下一次：${when(state.review[wait[0]].next)}。` : ready.length ? '先凭记忆听写，想不起来再看词卡。' : done.length ? '本轮复习完成。以后听写再错，会重新安排。' : '听写写错或漏答的词会自动加入，暂时没有待复习的词。'}</p>
+      <details class="schedule-guide"><summary>怎样复习？查看间隔计划</summary>
+      <p>先订正，10 分钟后再凭记忆听写。到期答对后，分别间隔 1、3、7、14、30 天再测。每次都从实际复习日算起，最后一轮通过后归档。</p><p>答错或漏答，回到 10 分钟后。提前答对、看词卡和打字不会跳级。到期复习按课本大小写评分；过期仍可补练。按本机日期排期，只在打开页面时提示。</p></details>
+      ${audioNotice}${list('dueList', '查看到期错词和答案', ready)}${list('scheduled', '等待复习', wait)}${list('graduated', '已完成本轮周期', done)}
+      ${state.missed.listen.length ? `<div class="row retry-row"><span>未订正 · ${state.missed.listen.length} 词</span>${btn('redo', '立即订正', 'listen', 'outline')}</div>` : ''}</section>`;
+  }
   function log() {
-    return `<div class="narrow"><div class="roundHead"><h1>错词与记录</h1><p class="small">听写、打字分别记录。用同一模式答对后，就会移出相应的错词本。</p></div>
- <section class="paper">${['listen', 'typing']
-   .map((mode) => {
-     const ids = state.missed[mode];
-     return `<div class="review-block"><div class="row"><h2>${mode === 'listen' ? '听写' : '打字'}错词 · ${ids.length}</h2>${ids.length ? btn('redo', '全部重练 →', mode, 'primary') : ''}</div>${ids.length ? `<details><summary>查看错词和释义</summary>${ids.map((id) => `<p><b lang="en">${db[id].en}</b>　${db[id].zh}</p>`).join('')}</details>` : '<p class="small">目前没有待复习的词。</p>'}</div>`;
-   })
-   .join(
-     '',
-   )}<h2>最近记录</h2><p class="small">仅在当前浏览器保留最近 30 次结果，用时含离开页面的时间。</p>
- ${state.history.map((h, i) => `<div class="row log-row"><div><b>${range(h.ids)} · ${labels[h.mode]}</b><p class="small">${stamp(h)}</p></div>${btn('report', `${right(h)} / ${h.ids.length}　查看 →`, i, 'outline')}</div>`).join('') || '<p>完成一轮后，这里会出现报告。</p>'}</section></div>`;
+    const typing = state.missed.typing;
+    return `<div class="narrow"><div class="roundHead"><h1>错题本与学习记录</h1><p class="small">按时听写，记得越牢，复习间隔越长。打字与听写分开记录。</p></div>
+    ${notebook()}<section class="paper records"><div class="review-block"><div class="row"><h2>打字错词 · ${typing.length}</h2>${typing.length ? btn('redo', '全部重练 →', 'typing', 'outline') : ''}</div>
+    ${typing.length ? `<details><summary>查看打字错词</summary>${typing.map((id) => `<p><b lang="en">${db[id].en}</b>　${db[id].zh}</p>`).join('')}</details>` : '<p class="small">目前没有待重练的打字错词。</p>'}</div>
+    <h2>最近记录</h2><p class="small">本浏览器保留最近 30 次结果。错题本单独保存，清除站点数据会删除记录。</p>
+    ${state.history.map((h, i) => `<div class="row log-row"><div><b>${range(h.ids)} · ${labels[h.mode]}</b><p class="small">${stamp(h)}</p></div>${btn('report', `${right(h)} / ${h.ids.length}　查看 →`, i, 'outline')}</div>`).join('') || '<p>完成一轮后，这里会出现报告。</p>'}</section></div>`;
+  }
+  function refreshReview() {
+    if (state.round || view === 'report' || document.hidden || dialog.open) return;
+    const count = dueNow().length;
+    const tab = $('nav [data-val=log]');
+    if (tab) {
+      tab.textContent = count ? `复习 ${count}` : labels.log;
+      tab.setAttribute('aria-label', `错题本 · ${count} 词到期复习`);
+    }
+    if (view !== 'log' || !$('.recall')) return;
+    const stamp = reviewStamp();
+    if ($('.recall').dataset.stamp === stamp) return;
+    const opened = [...document.querySelectorAll('.recall details[open]')].map((d) => d.id || 'tips');
+    const focused = $('.recall')?.contains(document.activeElement)
+      ? document.activeElement.dataset
+      : null;
+    $('.recall').outerHTML = notebook();
+    for (const id of opened) {
+      const section = $(id === 'tips' ? '.schedule-guide' : '#' + id);
+      if (section) section.open = true;
+    }
+    if (focused?.act)
+      $(`.recall [data-act="${focused.act}"][data-val="${focused.val}"]`)?.focus({
+        preventScroll: true,
+      });
   }
   function ask(title, text, action, button) {
     sound.pause();
@@ -321,6 +397,7 @@
           ? log()
           : menu();
     if (r?.mode === 'typing') paint(r);
+    if (!r && view !== 'log' && view !== 'report') refreshReview();
     if (top) {
       window.scrollTo(0, 0);
       main.focus({ preventScroll: true });
@@ -330,6 +407,25 @@
     const r = state.round;
     if (!r && view === 'learn' && classroom.action(act, val)) return;
     if (['unit', 'scope', 'tab'].includes(act)) classroom.reset();
+    if (act === 'due') {
+      const ids = dueNow();
+      if (ids.length) begin('listen', ids, true);
+      else render(false);
+      return;
+    }
+    if (act === 'notebook') {
+      action('tab', 'log');
+      return;
+    }
+    if (act === 'reviewCard') {
+      const word = db[+val];
+      state.unit = word.unit;
+      state.fresh = false;
+      view = 'learn';
+      classroom.openWord(word.id);
+      window.scrollTo(0, 0);
+      return;
+    }
     if (act === 'learnId') {
       view = 'learn';
       classroom.openWord(+val);
@@ -361,7 +457,7 @@
       return;
     }
     if (act === 'discard') {
-      view = r.mode;
+      view = location.hash === '#review' ? 'log' : r.mode;
       state.round = null;
       save();
       render();
@@ -382,7 +478,7 @@
       return;
     }
     if (act === 'redo') {
-      begin(val, draw(state.missed[val]));
+      begin(val, draw(state.missed[val]), val === 'listen' || state.strict);
       return;
     }
     if (act === 'retry' || act === 'swap') {
@@ -411,7 +507,13 @@
         history.replaceState(
           null,
           '',
-          location.pathname + location.search + (val === 'learn' ? '#learn' : ''),
+          location.pathname +
+            location.search +
+            (val === 'log'
+              ? '#review'
+              : val === 'learn' || val === 'typing' || val === 'list'
+                ? '#' + val
+                : ''),
         );
       } catch {
         /* Some local files limit history writes. */
@@ -421,6 +523,7 @@
     }
     if (act === 'unit') {
       state.unit = +val;
+      if (view === 'learn' && classroom.storyMode()) classroom.setStory(true);
       state.lesson = null;
     }
     if (act === 'scope') {
@@ -438,6 +541,11 @@
   });
   document.addEventListener('change', (e) => {
     const el = e.target;
+    if (el.id === 'scenePick') {
+      classroom.chooseFrame(+el.value);
+      $('#scenePick').focus({ preventScroll: true });
+      return;
+    }
     if (el.id === 'wordPick') {
       classroom.choose(+el.value);
       $('#wordPick').focus({ preventScroll: true });
@@ -480,15 +588,29 @@
       else action('next');
     }
   });
-  addEventListener('hashchange', () => {
+  function route() {
     if (state.round) return;
-    if (['#typing', '#learn', '#story', ''].includes(location.hash)) {
-      classroom.setStory(location.hash === '#story', false);
-      view = ['#learn', '#story'].includes(location.hash)
+    const h = location.hash;
+    const match = h.match(/^#story(?:-([1-6]))?$/);
+    if (match?.[1]) {
+      state.unit = Number(match[1]);
+      state.lesson = null;
+    }
+    classroom.setStory(!!match, false);
+    view =
+      match || h === '#learn'
         ? 'learn'
-        : location.hash
-          ? 'typing'
-          : 'listen';
+        : h === '#review'
+          ? 'log'
+          : h === '#typing'
+            ? 'typing'
+            : h === '#list'
+              ? 'list'
+              : 'listen';
+  }
+  addEventListener('hashchange', () => {
+    if (!state.round) {
+      route();
       render();
     }
   });
@@ -506,5 +628,8 @@
     view = 'listen';
     render();
   });
+  document.addEventListener('visibilitychange', refreshReview);
+  setInterval(refreshReview, 15000);
+  route();
   render(false);
 })();

@@ -28,20 +28,23 @@ test('one bilingual explanation, contextual example and exact spelling build per
     assert.equal(line.split('*')[1].toLowerCase(), w.en.toLowerCase());
   }
 });
-test('six illustrated stories use new words from the matching unit and have bilingual captions', () => {
+test('every word is the highlighted star of exactly one bilingual scene in its own unit', () => {
   const file = '../courses/grade5/stories.js';
   assert.ok(existsSync(new URL(file, import.meta.url)), 'storyboards missing');
   const stories = require(file);
   assert.equal(stories.length, 6);
   for (const [index, story] of stories.entries()) {
-    assert.equal(story.scenes.length, 3);
+    const expected = words
+      .filter((w) => w.unit === index + 1)
+      .map((w) => w.en.toLowerCase())
+      .sort();
+    const actual = story.scenes.map(([s]) => s.split('*')[1]?.toLowerCase()).sort();
+    assert.deepEqual(actual, expected, `All of Unit ${index + 1}, no duplicates`);
     assert.ok(story.title && story.zh);
     for (const [en, zh] of story.scenes) {
       const focus = en.split('*')[1];
       assert.ok(
-        words.some(
-          (w) => w.fresh && w.unit === index + 1 && w.en.toLowerCase() === focus?.toLowerCase(),
-        ),
+        words.some((w) => w.unit === index + 1 && w.en.toLowerCase() === focus?.toLowerCase()),
         en,
       );
       assert.equal(en.split('*').length, 3);
@@ -80,16 +83,35 @@ test('speech plan uses only static textbook material, not student data; clips co
       assert.ok(existsSync(new URL('../courses/grade5/' + clip, import.meta.url)));
 });
 
-test('English recordings are installed, complete and separate from answer-free dictation prompts',()=>{
-  assert.equal(require('../courses/grade5/voice.js'),true,'narration not enabled');
+test('English recordings are installed, complete and separate from answer-free dictation prompts', () => {
+  assert.equal(require('../courses/grade5/voice.js'), true, 'narration not enabled');
   const stories = require('../courses/grade5/stories.js');
-  const names = words.flatMap(({id})=>[`audio/${id}.mp3`,`lesson-audio/word-${id}.mp3`]);
-  stories.forEach((story,i)=>story.scenes.forEach((_,j)=>names.push(`lesson-audio/story-${i+1}-${j}.mp3`)));
+  const names = words.flatMap(({ id }) => [`audio/${id}.mp3`, `lesson-audio/word-${id}.mp3`]);
+  stories.forEach((story, i) =>
+    story.scenes.forEach((_, j) => names.push(`lesson-audio/story-${i + 1}-${j}.mp3`)),
+  );
   const bytes = new Set();
-  for (const name of names){
-    const audio=readFileSync(new URL('../courses/grade5/'+name,import.meta.url));
-    assert.ok(audio.length>2000 && audio[0]===255 && (audio[1]&0xe0)===0xe0,name);
+  for (const name of names) {
+    const audio = readFileSync(new URL('../courses/grade5/' + name, import.meta.url));
+    assert.ok(audio.length > 2000 && audio[0] === 255 && (audio[1] & 0xe0) === 0xe0, name);
     bytes.add(audio.toString('base64'));
   }
-  assert.equal(bytes.size,names.length);
+  assert.equal(bytes.size, names.length);
+});
+test('every chapter has a distinct illustrated SVG stage for each word, including phrases', () => {
+  const stories = require('../courses/grade5/stories.js');
+  const vm = require('node:vm');
+  const scenes = readFileSync(new URL('../courses/grade5/scenes.js', import.meta.url), 'utf8');
+  const renderer = vm.runInNewContext(scenes + ';Grade5Scene', { Grade5Stories: stories });
+  const art = new Set();
+  for (const [i, unit] of stories.entries())
+    for (const [j, [en]] of unit.scenes.entries()) {
+      const svg = renderer(i + 1, j);
+      assert.ok(!/undefined|NaN|\[object Object\]/.test(svg), en);
+      assert.ok(svg.includes('<path') && svg.includes('lang="en"'), en);
+      art.add(
+        svg.replace(/<text.*?<\/text>/g, '').replace(/aria-label="[^"]*"|data-scene="[^"]*"/g, ''),
+      );
+    }
+  assert.equal(art.size, words.length, 'do not reuse an identical illustration with just a new label');
 });

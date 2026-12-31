@@ -740,3 +740,15 @@ input:disabled {
     display: none !important;
   }
 }
+/* The six lessons stay together when filtering or printing the catalogue. */
+#g5-lessons .entry-copy{background:var(--panel)}
+#g5-lessons h2{font-size:clamp(24px,2.5vw,32px);margin:18px 0 10px}
+.g5-episodes{margin:16px 0 6px;border-top:2px solid var(--green)}
+.g5-episodes a{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;min-height:49px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
+.g5-episodes span{font:700 16px Georgia,serif;color:var(--orange)}
+.g5-episodes b{font-size:15px;font-weight:600}
+.g5-episodes small{font-size:12px;color:var(--muted)}
+.g5-episodes a:hover b,.g5-episodes a:focus-visible b{text-decoration:underline;text-underline-offset:5px}
+.g5-tools{display:flex;align-items:center;gap:0 13px;flex-wrap:wrap}
+.g5-tools a{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:600}
+@media(max-width:400px){.g5-episodes a{gap:7px}.g5-episodes b{font-size:14px}.g5-tools{gap:0 9px}.g5-tools a{font-size:13px}}
