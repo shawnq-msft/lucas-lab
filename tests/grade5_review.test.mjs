@@ -102,3 +102,29 @@ test('pending spelling history survives report eviction and local-day turnover w
   assert.equal(s.review[4].next, localDay(now(4)));
   assert.deepEqual(due(s, now(3, 23)), []);
 });
+
+test('unit menus count due, scheduled and archived listening errors without exposing typed text', () => {
+  const { reviewSet } = require('../courses/grade5/model.js');
+  const s = restore(null);
+  take(s, 3, 'mistake', now());
+  take(s, 18, 'else', now());
+  take(s, 4, '', now() + 9 * min);
+  take(s, 19, 'bad', now(), 'typing');
+  take(s, 5, 'wrong', now());
+  s.review[5].stage = 6;
+  s.review[5].next = null;
+  const list = reviewSet(s, 1, now() + 11 * min);
+  assert.deepEqual(list, {
+    ready: [3],
+    wait: [4],
+    done: [5],
+    pending: [3, 4],
+    correction: [3, 4],
+    typing: [],
+  });
+  assert.deepEqual(reviewSet(s, 2, now() + 11 * min).typing, [19]);
+  assert.deepEqual(reviewSet(s, 0, now() + 11 * min).pending, [3, 18, 4]);
+  assert.deepEqual(reviewSet(s, 6, now() + 11 * min).pending, []);
+  assert.deepEqual(reviewSet(s, 1, now() + 20 * min).ready, [3, 4]);
+  assert.equal(s.review[3].lastWrong, 'mistake');
+});

@@ -30,6 +30,7 @@ with sync_playwright() as pw:
         if url.startswith('http'):
             p.goto(base);loc(f'#g5-lessons [data-unit="{unit}"]').click()
         else:p.goto(url+f'#story-{unit}')
+        loc('svg.scene').wait_for(state='visible')
         assert loc('svg.scene').count()==1,'deep link to a full unit must open its animation'
         assert loc('#scenePick option').count()==total
         assert loc('.unit[aria-pressed=true]').get_attribute('data-val')==str(unit)

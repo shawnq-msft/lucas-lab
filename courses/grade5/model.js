@@ -188,6 +188,51 @@ const Grade5 = ((words) => {
     s.history = [{ ...r, marks, ended: now }, ...s.history].slice(0, 30);
     s.round = null;
   }
-  return { pool, draw, mark, start, finish, restore, due, localDay, intervals };
+  // The catalogue and course use the same read-only view. A unit of zero means the whole term.
+  function reviewSet(s, unit = 0, now = Date.now()) {
+    const inScope = (id) => !unit || words[id].unit === unit;
+    const ready = due(s, now).filter(inScope);
+    const ids = Object.keys(s.review).map(Number).filter(inScope);
+    const wait = ids
+      .filter((id) => s.review[id].next > now)
+      .sort((a, b) => s.review[a].next - s.review[b].next);
+    const done = ids.filter((id) => s.review[id].next === null);
+    const pending = [...ready, ...wait];
+    const correction = s.missed.listen.filter((id) => pending.includes(id));
+    const typing = s.missed.typing.filter(inScope);
+    return { ready, wait, done, pending, correction, typing };
+  }
+  function when(next, now = Date.now()) {
+    if (next === null) return '本轮周期完成';
+    if (next <= now) return '现在复习';
+    const mins = Math.ceil((next - now) / 60000);
+    if (mins <= 10) return `${mins} 分钟后`;
+    const time = new Date(next);
+    const label =
+      localDay(now, 1) === localDay(next)
+        ? '明天'
+        : time.toLocaleDateString('zh-CN', { month: 'short', day: 'numeric' });
+    return (
+      label +
+      (next === localDay(next)
+        ? ''
+        : ` ${String(time.getHours()).padStart(2, '0')}:${String(time.getMinutes()).padStart(2, '0')}`)
+    );
+  }
+  const storageKey = 'lucas-lab-grade5-en-v1';
+  return {
+    pool,
+    draw,
+    mark,
+    start,
+    finish,
+    restore,
+    due,
+    localDay,
+    intervals,
+    reviewSet,
+    when,
+    storageKey,
+  };
 })(typeof Grade5Words === 'undefined' ? require('./words.js') : Grade5Words);
 if (typeof module !== 'undefined' && module.exports) module.exports = Grade5;

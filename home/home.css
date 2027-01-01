@@ -740,15 +740,29 @@ input:disabled {
     display: none !important;
   }
 }
-/* The six lessons stay together when filtering or printing the catalogue. */
+/* A single entry retains its category and its three per-unit actions on small screens. */
+#g5-lessons{scroll-margin-top:165px;container-type:inline-size}
 #g5-lessons .entry-copy{background:var(--panel)}
-#g5-lessons h2{font-size:clamp(24px,2.5vw,32px);margin:18px 0 10px}
-.g5-episodes{margin:16px 0 6px;border-top:2px solid var(--green)}
-.g5-episodes a{display:grid;grid-template-columns:auto 1fr auto;gap:12px;align-items:center;min-height:49px;border-bottom:1px solid var(--line);color:var(--ink);text-decoration:none}
-.g5-episodes span{font:700 16px Georgia,serif;color:var(--orange)}
-.g5-episodes b{font-size:15px;font-weight:600}
-.g5-episodes small{font-size:12px;color:var(--muted)}
-.g5-episodes a:hover b,.g5-episodes a:focus-visible b{text-decoration:underline;text-underline-offset:5px}
-.g5-tools{display:flex;align-items:center;gap:0 13px;flex-wrap:wrap}
+#g5-lessons h2{font-size:clamp(23px,2.3vw,31px);margin:14px 0 8px}
+.g5-episodes{margin:16px 0;border-top:2px solid var(--green)}
+.g5-row{display:grid;grid-template-columns:minmax(0,1fr) 48px 60px;gap:3px;border-bottom:1px solid var(--line);align-items:center;padding:5px 0}
+.g5-row a{color:var(--green);min-height:44px;text-decoration:none;display:flex;align-items:center;justify-content:center;border-radius:5px;font-size:14px;font-weight:600}
+.g5-row a:hover,.g5-row a:focus-visible{background:var(--pale);text-decoration:underline}
+.g5-row .g5-title{display:grid;grid-template-columns:auto 1fr;justify-items:start;column-gap:9px;line-height:1.4}
+.g5-title span{font:700 16px Georgia,serif;color:var(--orange)}
+.g5-title b{font-size:15px;color:var(--ink);grid-column:1/-1}
+.g5-title small{grid-column:2;grid-row:1;color:var(--muted);font-size:12px;font-weight:400}
+.g5-row .g5-review{background:var(--pale)}
+.g5-review sup{color:var(--orange);font:700 12px/1.1 monospace;margin-left:3px}
+#g5-notebook{border-block:1px solid var(--line);padding:0 11px 12px;background:#f1efdf}
+.g5-book-link,#g5-words>div{display:flex;align-items:center;justify-content:space-between;gap:4px;flex-wrap:wrap}
+.g5-book-link{min-height:44px;text-decoration:none}
+.g5-book-link b{font-size:17px}.g5-book-link:hover b{text-decoration:underline}
+#g5-count{font-size:13px;color:var(--orange)}
+#g5-words{font-size:13px;line-height:1.65;color:var(--muted)}
+#g5-words b{font:700 17px Georgia,serif;color:var(--ink)}
+#g5-words>div{border-top:1px dotted var(--line);padding-top:4px;margin-top:3px}
+.g5-tools{display:flex;align-items:center;gap:0 18px;flex-wrap:wrap}
 .g5-tools a{display:inline-flex;align-items:center;min-height:44px;font-size:14px;font-weight:600}
-@media(max-width:400px){.g5-episodes a{gap:7px}.g5-episodes b{font-size:14px}.g5-tools{gap:0 9px}.g5-tools a{font-size:13px}}
+@container (min-width:450px){.g5-row .g5-title{display:flex;justify-content:start;gap:14px}.g5-row{grid-template-columns:1fr 68px 76px}}
+@media print{#g5-words,.g5-review sup,#g5-count{display:none}}

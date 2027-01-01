@@ -4,6 +4,9 @@
 <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1"><meta name="robots" content="noindex,nofollow">
 <meta name="description" content="Lucas 的动手学习实验室：按编程、科学工程、备赛测评与家庭参考分类探索。">
 <title>Lucas Lab · 动手，想明白</title><link rel="icon" href="favicon.svg" type="image/svg+xml"><link rel="stylesheet" href="home/home.css"><script type="module" src="home/app.mjs"></script>
+<script defer src="courses/grade5/words.js"></script>
+<script defer src="courses/grade5/model.js"></script>
+<script defer src="home/grade5.js"></script>
 </head>
 <body>
 <a class="skip-link" href="#catalog">跳到探索目录</a>
@@ -18,16 +21,44 @@
 <section id="catalog" class="catalog" aria-label="探索模块目录" tabindex="-1">
 <article id="g5-lessons" class="entry text-entry" data-category="contests" data-search="小学 五年级 五上 上学期 英语 听写 测验 打字 单词 拼写 生词 新词 课本 词汇 双语 动画课 英文讲解 例句 记忆曲线 间隔复习 错题本 grade 5 dictation typing story">
 <div class="entry-copy"><p class="entry-meta"><span>备赛与测评</span><span>英语 · 五年级上册</span></p>
-<h2>五上英语动画课</h2><p>选一集，跟着故事学单词。看完翻词汇卡，再听写。错词会按复习日期排好。</p>
-<nav class="g5-episodes" aria-label="五年级上册六个单元动画">
-<a href="courses/grade5/#story-1" data-unit="1"><span>Unit 1</span><b>点点登台了</b><small>18 词　›</small></a>
-<a href="courses/grade5/#story-2" data-unit="2"><span>Unit 2</span><b>给皮普做个家</b><small>17 词　›</small></a>
-<a href="courses/grade5/#story-3" data-unit="3"><span>Unit 3</span><b>我们的音乐周</b><small>20 词　›</small></a>
-<a href="courses/grade5/#story-4" data-unit="4"><span>Unit 4</span><b>照顾弟弟的一天</b><small>21 词　›</small></a>
-<a href="courses/grade5/#story-5" data-unit="5"><span>Unit 5</span><b>从种子到午餐</b><small>20 词　›</small></a>
-<a href="courses/grade5/#story-6" data-unit="6"><span>Unit 6</span><b>山谷里的旅行</b><small>24 词　›</small></a>
+<h2>五上英语 · 单元练习</h2><p>点课名看动画，或直接选听写、复习。</p>
+<nav class="g5-episodes" aria-label="五上英语单元动画、听写和复习">
+<div class="g5-row">
+<a class="g5-title" href="courses/grade5/#story-1" data-unit="1"><span>Unit 1</span><b>点点登台了</b><small>18 词</small></a>
+<a href="courses/grade5/#listen-1" aria-label="Unit 1 听写">听写</a>
+<a class="g5-review" href="courses/grade5/#review-1" aria-label="Unit 1 复习">复习<sup hidden></sup></a>
+</div>
+<div class="g5-row">
+<a class="g5-title" href="courses/grade5/#story-2" data-unit="2"><span>Unit 2</span><b>给皮普做个家</b><small>17 词</small></a>
+<a href="courses/grade5/#listen-2" aria-label="Unit 2 听写">听写</a>
+<a class="g5-review" href="courses/grade5/#review-2" aria-label="Unit 2 复习">复习<sup hidden></sup></a>
+</div>
+<div class="g5-row">
+<a class="g5-title" href="courses/grade5/#story-3" data-unit="3"><span>Unit 3</span><b>我们的音乐周</b><small>20 词</small></a>
+<a href="courses/grade5/#listen-3" aria-label="Unit 3 听写">听写</a>
+<a class="g5-review" href="courses/grade5/#review-3" aria-label="Unit 3 复习">复习<sup hidden></sup></a>
+</div>
+<div class="g5-row">
+<a class="g5-title" href="courses/grade5/#story-4" data-unit="4"><span>Unit 4</span><b>照顾弟弟的一天</b><small>21 词</small></a>
+<a href="courses/grade5/#listen-4" aria-label="Unit 4 听写">听写</a>
+<a class="g5-review" href="courses/grade5/#review-4" aria-label="Unit 4 复习">复习<sup hidden></sup></a>
+</div>
+<div class="g5-row">
+<a class="g5-title" href="courses/grade5/#story-5" data-unit="5"><span>Unit 5</span><b>从种子到午餐</b><small>20 词</small></a>
+<a href="courses/grade5/#listen-5" aria-label="Unit 5 听写">听写</a>
+<a class="g5-review" href="courses/grade5/#review-5" aria-label="Unit 5 复习">复习<sup hidden></sup></a>
+</div>
+<div class="g5-row">
+<a class="g5-title" href="courses/grade5/#story-6" data-unit="6"><span>Unit 6</span><b>山谷里的旅行</b><small>24 词</small></a>
+<a href="courses/grade5/#listen-6" aria-label="Unit 6 听写">听写</a>
+<a class="g5-review" href="courses/grade5/#review-6" aria-label="Unit 6 复习">复习<sup hidden></sup></a>
+</div>
 </nav>
-<div class="g5-tools"><a href="courses/grade5/#story">动画课</a><a href="courses/grade5/#learn">词汇卡</a><a href="courses/grade5/#typing">打字</a><a href="courses/grade5/#review">错题本与复习</a></div>
+<section id="g5-notebook" aria-label="听写错题本">
+<a class="g5-book-link" href="courses/grade5/#review"><b>错题本</b><span id="g5-count">查看全部 →</span></a>
+<div id="g5-words">打开错题本查看本机错词和复习时间。</div>
+</section>
+<div class="g5-tools"><a href="courses/grade5/#story">动画课</a><a href="courses/grade5/#learn">词汇卡</a><a href="courses/grade5/#typing">打字</a></div>
 <p class="caution">全册 120 词 · 45 个粗体新词 · 英式配音，记录仅存本机。</p><a class="entry-link" href="courses/grade5/">进入五上听写测验 <span aria-hidden="true">↗</span></a></div>
 </article>
 <article class="entry illustrated" data-category="science" data-search="四足 机器人 路线 Sesame 2DOF 3DOF ToF RL 强化学习 视觉 语音 动手 工程">
